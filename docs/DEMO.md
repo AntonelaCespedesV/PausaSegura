@@ -1,5 +1,9 @@
 # Guion de la demostración (máximo 5 minutos)
 
+Presentan: Lucia Antonela Cespedes Verona y Walter Jesus Altamirano Arredondo.
+
+Aplicación publicada: <https://pausasegura.amplify.app>
+
 ## Antes de presentar
 
 - Despliegue hecho y lista de comprobación de [DESPLIEGUE.md](DESPLIEGUE.md) completada, con Bedrock activo.
@@ -55,7 +59,7 @@ Frase clave: "Las reglas deciden, la IA explica y nunca baja el riesgo. Si un se
 
 ## 4:40 – 5:00 · Cierre
 
-Qué sigue: pruebas con personas voluntarias, más países, PDF, QR y audios. No presentes cifras de impacto: todavía no se han medido.
+Qué sigue: pruebas con personas voluntarias, más países, análisis de archivos PDF, códigos QR y audios. No presentes cifras de impacto: todavía no se han medido.
 
 ## Si te preguntan
 

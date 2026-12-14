@@ -6,7 +6,9 @@ Asistente web de seguridad e inclusión digital para personas con poca experienc
 
 **Hackathon AWS desde Cero de Código Facilito (11–14 de diciembre de 2026) · Reto 3: Impacto social**
 
-**URL pública:** _pendiente; se completa al desplegar (ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md))._
+**URL pública:** <https://pausasegura.amplify.app>
+
+**Equipo:** Lucia Antonela Cespedes Verona y Walter Jesus Altamirano Arredondo.
 
 ## Problema
 
@@ -52,7 +54,7 @@ Detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 | API Gateway | Entrada única, CORS restringido y límite de velocidad. |
 | Lambda (Python 3.13) | Motor de análisis; 4 funciones con permisos separados. |
 | Bedrock | Interpretar el mensaje y explicarlo en lenguaje sencillo. |
-| Textract | Respaldo para leer capturas (la lectura principal la hace Bedrock con un modelo con visión, como Nova Lite). |
+| Textract | Respaldo para leer capturas (la lectura principal la hace Bedrock con un modelo con visión, como Nova Lite). No está incluido en el plan gratuito con el que se publicó la demo. |
 | Polly | Leer en voz alta resultados e instrucciones. |
 | S3 | Catálogo de entidades y audio de las guías fijas (bucket privado). |
 | DynamoDB | Contadores diarios para limitar el gasto de una URL pública. |
@@ -105,7 +107,7 @@ Plantilla en [.env.example](.env.example). En AWS las define la plantilla SAM.
 |---|---|---|
 | `BEDROCK_MODEL_ID` | Modelo o perfil de inferencia. Vacío = sin IA. | vacío |
 | `BEDROCK_REGION` | Región de Bedrock si es distinta. | región actual |
-| `POLLY_VOICE`, `POLLY_ENGINE` | Voz en español. | `Lupe`, `neural` |
+| `POLLY_VOICE`, `POLLY_ENGINE` | Voz en español. Si la región no tiene voces neurales, se usa la estándar. | `Lupe`, `neural` |
 | `CATALOG_BUCKET` | Catálogo y caché de audio en S3. | vacío (copia local) |
 | `QUOTA_TABLE` | Tabla de cupos. Vacío = sin límite (solo local). | vacío |
 | `DAILY_LIMIT_BEDROCK` / `TEXTRACT` / `POLLY` | Llamadas máximas por día (`TEXTRACT` cuenta las lecturas de imagen). | 400 / 100 / 50 |
@@ -141,7 +143,7 @@ Versión de demostración: usa únicamente datos ficticios, sintéticos o públi
 - El ocultamiento de datos sensibles se basa en patrones.
 - Las reglas están en español y pueden fallar con redacciones nuevas.
 - Algunos canales oficiales se confirmaron mediante buscador y falta revisarlos a mano.
-- La integración real con Bedrock, Textract y Polly debe probarse tras desplegar en tu cuenta.
+- La versión publicada (región `us-east-2`) se probó con datos ficticios usando Bedrock (explicación y lectura de capturas) y Polly; Textract no se ha probado en AWS.
 
 ## Próximas mejoras
 
@@ -161,7 +163,8 @@ docs/            documentación
 
 ## Integrantes del equipo
 
-_Completar: nombre, rol y enlace de GitHub de cada integrante._
+- Lucia Antonela Cespedes Verona
+- Walter Jesus Altamirano Arredondo
 
 ## Licencias de terceros
 
