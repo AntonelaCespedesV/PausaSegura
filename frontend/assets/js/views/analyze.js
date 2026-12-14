@@ -387,7 +387,7 @@ function editor(stage, status, bitmap, purpose) {
     // Exportar desde el lienzo elimina los metadatos (ubicación, dispositivo).
     let quality = 0.92;
     let data = current.toDataURL("image/jpeg", quality);
-    while (data.length > 5_300_000 && quality > 0.4) data = current.toDataURL("image/jpeg", (quality -= 0.15));
+    while (data.length > 4_900_000 && quality > 0.4) data = current.toDataURL("image/jpeg", (quality -= 0.15));
     try {
       const result = await api("/api/extract/image", { image_base64: data });
       status.replaceChildren();
@@ -418,6 +418,7 @@ function review(container, result, purpose) {
   container.replaceChildren();
   const status = h("div");
   const fields = result?.fields;
+  if (result?.reader === "ai") container.append(note("sparkles", "El texto lo leyó una inteligencia artificial y puede equivocarse. Compáralo con tu imagen.", "info"));
   if (result?.legibility === "dudosa") container.append(note("triangle-alert", "La imagen se lee con dificultad. Revisa bien el texto antes de continuar.", "warn"));
 
   if (purpose === "proof") {

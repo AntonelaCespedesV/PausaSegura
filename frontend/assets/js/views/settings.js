@@ -33,7 +33,7 @@ export function privacyView(root) {
       h("ul", { class: "plain" },
         h("li", {}, "Se envía cifrado a nuestro servicio en AWS solo para analizarlo."),
         h("li", {}, "No lo guardamos en bases de datos ni en los registros."),
-        h("li", {}, "Las imágenes se leen con Amazon Textract y no se almacenan."),
+        h("li", {}, "Las imágenes se leen con Amazon Bedrock o Amazon Textract y no se almacenan."),
         h("li", {}, "Si la inteligencia artificial está activa, recibe el texto con los datos sensibles ocultos (Amazon Bedrock)."),
         h("li", {}, "Para comprobar un dominio se consulta el sistema de nombres de internet y, cuando existe, el registro público del dominio."))),
     h("div", { class: "surface" }, h("h3", {}, "Qué se guarda en tu dispositivo"),

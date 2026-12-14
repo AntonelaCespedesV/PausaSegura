@@ -5,7 +5,7 @@ import pytest
 
 from analyzers import contextual_analyzer, email_analyzer, url_analyzer
 from core import action_engine, privacy, risk_engine, rules_engine, text, validators
-from services import bedrock_service, dns_service, polly_service
+from services import bedrock_service, dns_service, polly_service, textract_service
 
 
 # --- Privacidad ---
@@ -334,3 +334,52 @@ def test_ai_report_cannot_invent_claims(monkeypatch):
         assert bedrock_service.draft_report(facts) is None
     monkeypatch.setattr(bedrock_service, "_converse", lambda *_args: "Recibí un mensaje en el que se me pedía un pago.")
     assert bedrock_service.draft_report(facts)
+
+
+# --- Lectura de capturas ---
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+
+
+class FakeVision:
+    """Cliente falso: responde como Bedrock y niega Textract, como el plan gratuito."""
+
+    def __init__(self, reply=None):
+        self.reply, self.requests = reply, []
+
+    def converse(self, **request):
+        self.requests.append(request)
+        if self.reply is None:
+            raise RuntimeError("sin modelo")
+        return {"output": {"message": {"content": [{"text": self.reply}]}}}
+
+    def detect_document_text(self, **_):
+        raise RuntimeError("AccessDenied")
+
+
+def use_vision(monkeypatch, reply):
+    fake = FakeVision(reply)
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "modelo-de-prueba")
+    for module in (bedrock_service, textract_service):
+        monkeypatch.setattr(module, "client", lambda *_, **__: fake)
+    return fake
+
+
+def test_image_is_read_with_bedrock(monkeypatch):
+    fake = use_vision(monkeypatch, "```\nPaga S/ 50 hoy\n[ilegible]\n```")
+    result = textract_service.extract(PNG, "png")
+    assert result == {"text": "Paga S/ 50 hoy\n[ilegible]", "legibility": "dudosa", "reader": "ai"}
+    assert fake.requests[0]["messages"][0]["content"][0]["image"]["format"] == "png"
+
+
+@pytest.mark.parametrize("reply, status", [("SIN_TEXTO", 422), (None, 503)])
+def test_image_without_text_or_reader(monkeypatch, reply, status):
+    use_vision(monkeypatch, reply)
+    with pytest.raises(validators.ValidationError) as error:
+        textract_service.extract(PNG, "png")
+    assert error.value.status == status
+
+
+def test_image_endpoint_masks_what_the_model_reads(api, monkeypatch):
+    use_vision(monkeypatch, "Tu clave es Abc12345")
+    status, body = api("POST", "/api/extract/image", {"image_base64": base64.b64encode(PNG).decode()})
+    assert status == 200 and body["data"]["reader"] == "ai" and "Abc12345" not in body["data"]["text"]

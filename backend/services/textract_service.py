@@ -1,20 +1,32 @@
-"""Extracción de texto de capturas con Amazon Textract. La imagen no se guarda."""
+"""Lectura de capturas con Amazon Bedrock (modelo con visión) o Amazon Textract. La imagen no se guarda.
+
+Si hay un modelo configurado se usa primero (Textract no está en todos los planes de AWS);
+si no puede leer, se intenta con Textract y, si tampoco, la persona escribe el texto.
+"""
 import logging
 import re
 
 from core.validators import ValidationError
 
-from . import quota_service
+from . import bedrock_service, quota_service
 from .aws_clients import client
 
 log = logging.getLogger("pausasegura")
 
 UNAVAILABLE = "La lectura de imágenes no está disponible ahora. Puedes escribir o pegar el texto a mano."
+NO_TEXT = "No pudimos leer texto en la imagen. Prueba con una captura más nítida o escribe el texto."
 
 
-def extract(data: bytes) -> dict:
+def extract(data: bytes, image_format: str) -> dict:
+    # Un solo cupo diario de lecturas de imagen, sea cual sea el servicio.
     if not quota_service.allow("textract"):
         raise ValidationError(UNAVAILABLE, 503)
+    if bedrock_service.enabled():
+        text = bedrock_service.read_image(data, image_format)
+        if text == "":
+            raise ValidationError(NO_TEXT, 422)
+        if text:
+            return {"text": text, "legibility": "dudosa" if "[ilegible]" in text else "buena", "reader": "ai"}
     try:
         response = client("textract").detect_document_text(Document={"Bytes": data})
     except Exception as exc:  # noqa: BLE001
@@ -22,10 +34,10 @@ def extract(data: bytes) -> dict:
         raise ValidationError(UNAVAILABLE, 503)
     lines = [b for b in response.get("Blocks", []) if b.get("BlockType") == "LINE" and b.get("Text")]
     if not lines:
-        raise ValidationError("No pudimos leer texto en la imagen. Prueba con una captura más nítida o escribe el texto.", 422)
+        raise ValidationError(NO_TEXT, 422)
     text = "\n".join(b["Text"] for b in lines)[:8000]
     confidence = sum(b.get("Confidence", 0) for b in lines) / len(lines)
-    return {"text": text, "legibility": "buena" if confidence >= 85 else "dudosa"}
+    return {"text": text, "legibility": "buena" if confidence >= 85 else "dudosa", "reader": "ocr"}
 
 
 _AMOUNT_RE = re.compile(r"(?i)(?:S/\.?\s?|US\$\s?|€\s?|\$\s?)\d{1,3}(?:[.,]?\d{3})*(?:[.,]\d{1,2})?|\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})?\s?(?:€|soles|euros|PEN|EUR)")

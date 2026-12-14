@@ -45,7 +45,7 @@
 | Abrir la app | Amplify Hosting |
 | Cada consulta | API Gateway y Lambda |
 | Explicación sencilla | Bedrock |
-| Leer una captura | Textract |
+| Leer una captura | Bedrock (Nova Lite) |
 | Escuchar | Polly |
 | Catálogo y audio | S3 |
 | Proteger el gasto | DynamoDB y límites de API Gateway |

@@ -31,5 +31,5 @@
 
 - La API es pública: CORS no impide llamadas desde scripts. Los límites y cupos acotan el gasto, pero alguien podría agotar el cupo diario y dejar sin IA, imágenes o voz al resto. Para producción: AWS WAF u otra protección contra abuso.
 - El enmascarado puede omitir datos.
-- Textract, Bedrock y Polly procesan el contenido en AWS; antes de usar datos reales hay que revisar región, políticas de datos y obligaciones legales de cada país.
+- Textract, Bedrock (incluida la lectura de capturas: la imagen llega al modelo antes de ocultar datos sensibles del texto, así que conviene taparlos antes en la propia app) y Polly procesan el contenido en AWS; antes de usar datos reales hay que revisar región, políticas de datos y obligaciones legales de cada país.
 - No hubo auditoría de seguridad externa ni pruebas con lectores de pantalla.

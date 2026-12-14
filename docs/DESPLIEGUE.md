@@ -2,15 +2,17 @@
 
 Tiempo orientativo: entre 20 y 40 minutos la primera vez. La forma más sencilla es **AWS CloudShell** (terminal en el navegador, con AWS CLI y SAM CLI ya instalados), sin instalar nada en tu equipo ni crear claves.
 
-Región sugerida: `us-east-1` (Norte de Virginia). Comprueba allí la disponibilidad de Bedrock, Textract y Polly neural.
+Región: `us-east-1` (Norte de Virginia) si tu cuenta deja elegirla. Los comandos de esta guía la usan: cámbiala por la tuya en todos.
+
+Las cuentas creadas con el registro nuevo de AWS trabajan en **una sola región asignada según el país** (para Perú y el resto de Sudamérica, `us-east-2`, Ohio). Publicar en otra da `AccessDenied ... explicit deny in a service control policy`. [Cómo saber tu región](https://docs.aws.amazon.com/accounts/latest/reference/project-regions.html).
 
 ## Con el plan gratuito de AWS
 
 Las cuentas nuevas pueden elegir el **plan gratuito**: trae créditos, dura 6 meses o hasta gastarlos y no cobra mientras no lo cambies al plan de pago ([condiciones](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)).
 
 - No pulses **Plan de actualización** ni actives AWS Organizations: ambas cosas pasan la cuenta al plan de pago.
-- En Bedrock usa un modelo **Amazon Nova**. Los modelos de otras empresas se contratan por AWS Marketplace y exigen un medio de pago.
-- Si algún servicio no está disponible en tu plan, la app sigue funcionando: sin Bedrock usa las reglas, sin Textract se escribe el texto a mano y sin Polly habla la voz del dispositivo.
+- En Bedrock usa un modelo **Amazon Nova** (Lite también lee las capturas; Micro no). Los modelos de otras empresas se contratan por AWS Marketplace y exigen un medio de pago.
+- Si algún servicio no está disponible en tu plan, la app sigue funcionando: sin Bedrock usa las reglas, sin Textract las capturas las lee el modelo de Bedrock y sin Polly habla la voz del dispositivo.
 
 ## 0. Antes de empezar
 
@@ -49,7 +51,7 @@ git push -u origin main
 
 ## 2. Habilitar y probar Bedrock
 
-1. Consola de **Amazon Bedrock** > catálogo de modelos. Elige un modelo **Amazon Nova** pequeño (Micro o Lite) y pruébalo en el *Playground*.
+1. Consola de **Amazon Bedrock** > catálogo de modelos. Elige **Amazon Nova Lite** (lee texto e imágenes) y pruébalo en el *Playground*.
 2. En CloudShell, busca el identificador que se usa para invocarlo (muchos modelos exigen un *perfil de inferencia*):
 
 ```bash
@@ -72,7 +74,7 @@ aws polly synthesize-speech --region us-east-1 --voice-id Lupe --engine neural \
   --output-format mp3 --text "Antes de confiar, verifica." prueba.mp3
 ```
 
-Textract no requiere habilitación; se prueba desde la app en el paso 8.
+La lectura de capturas usa el modelo de Bedrock; Textract queda de respaldo si tu plan lo incluye. Se prueba desde la app en el paso 8.
 
 ## 4. Desplegar el backend
 
@@ -147,7 +149,7 @@ Después añade la URL pública al `README.md`.
 
 - [ ] `/api/health` responde y `ai_configured` es `true` si configuraste Bedrock.
 - [ ] Analizar el ejemplo "Un hijo pide dinero" muestra "Alto riesgo" y la explicación de la IA.
-- [ ] Subir una captura **ficticia** devuelve su texto (Textract).
+- [ ] Subir una captura **ficticia** devuelve su texto (Bedrock).
 - [ ] "Escuchar explicación" suena sin decir "Usando la voz de tu dispositivo" (Polly).
 - [ ] En el celular, la app se puede instalar y las guías de emergencia abren sin conexión.
 
@@ -160,7 +162,7 @@ Los crea la plantilla ([infrastructure/template.yaml](../infrastructure/template
 | Función | Permisos |
 |---|---|
 | Análisis | `bedrock:InvokeModel` (solo con modelo), `s3:GetObject` en `catalog/*`, `dynamodb:UpdateItem` |
-| Imágenes | `textract:DetectDocumentText`, `dynamodb:UpdateItem` |
+| Imágenes | `bedrock:InvokeModel` (solo con modelo), `textract:DetectDocumentText`, `dynamodb:UpdateItem` |
 | Voz | `polly:SynthesizeSpeech`, `s3:GetObject/PutObject` en `audio/*`, `dynamodb:UpdateItem` |
 | Catálogo | `s3:GetObject` en `catalog/*` |
 

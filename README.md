@@ -34,7 +34,8 @@ flowchart LR
   G --> L3[Lambda voz]
   G --> L4[Lambda catálogo]
   L1 --> B[Amazon Bedrock]
-  L2 --> T[Amazon Textract]
+  L2 --> B
+  L2 -.respaldo.-> T[Amazon Textract]
   L3 --> P[Amazon Polly]
   L1 & L3 & L4 --> S[(Amazon S3)]
   L1 & L2 & L3 --> D[(DynamoDB<br/>cupo diario)]
@@ -51,14 +52,14 @@ Detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 | API Gateway | Entrada única, CORS restringido y límite de velocidad. |
 | Lambda (Python 3.13) | Motor de análisis; 4 funciones con permisos separados. |
 | Bedrock | Interpretar el mensaje y explicarlo en lenguaje sencillo. |
-| Textract | Leer el texto de capturas. |
+| Textract | Respaldo para leer capturas (la lectura principal la hace Bedrock con un modelo con visión, como Nova Lite). |
 | Polly | Leer en voz alta resultados e instrucciones. |
 | S3 | Catálogo de entidades y audio de las guías fijas (bucket privado). |
 | DynamoDB | Contadores diarios para limitar el gasto de una URL pública. |
 | CloudWatch | Registros sin contenido, métricas agregadas y alarma de errores. |
 | IAM y SAM | Privilegios mínimos e infraestructura reproducible. |
 
-Si Bedrock no responde, se usan las reglas; si Textract falla, se escribe el texto a mano; si Polly falla, se usa la voz del dispositivo o queda el texto.
+Si Bedrock no responde, se usan las reglas; si la lectura de capturas falla, se escribe el texto a mano; si Polly falla, se usa la voz del dispositivo o queda el texto.
 
 ## Tecnologías
 
@@ -107,7 +108,7 @@ Plantilla en [.env.example](.env.example). En AWS las define la plantilla SAM.
 | `POLLY_VOICE`, `POLLY_ENGINE` | Voz en español. | `Lupe`, `neural` |
 | `CATALOG_BUCKET` | Catálogo y caché de audio en S3. | vacío (copia local) |
 | `QUOTA_TABLE` | Tabla de cupos. Vacío = sin límite (solo local). | vacío |
-| `DAILY_LIMIT_BEDROCK` / `TEXTRACT` / `POLLY` | Llamadas máximas por día. | 400 / 100 / 50 |
+| `DAILY_LIMIT_BEDROCK` / `TEXTRACT` / `POLLY` | Llamadas máximas por día (`TEXTRACT` cuenta las lecturas de imagen). | 400 / 100 / 50 |
 | `ENABLE_DNS`, `ENABLE_RDAP` | Comprobaciones de red. | `true` |
 
 Nunca pongas claves de AWS en el repositorio ni en `.env`.

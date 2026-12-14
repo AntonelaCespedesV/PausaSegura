@@ -193,12 +193,20 @@ Resources:
       Environment:
         Variables:
           QUOTA_TABLE: !Ref QuotaTable
-          DAILY_LIMIT_TEXTRACT: !Ref DailyLimitTextract
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          DAILY_LIMIT_TEXTRACT: !Ref DailyLimitTextract # lecturas de imagen (Bedrock o Textract)
       Policies:
         - Statement:
             - Effect: Allow
               Action: textract:DetectDocumentText
               Resource: "*" # Textract no admite permisos por recurso
+            - !If
+              - HasModel
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Ref BedrockResourceArns
+              - !Ref AWS::NoValue
             - Effect: Allow
               Action: dynamodb:UpdateItem
               Resource: !GetAtt QuotaTable.Arn

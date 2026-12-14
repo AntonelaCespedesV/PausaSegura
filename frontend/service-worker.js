@@ -1,6 +1,6 @@
 // Solo guarda archivos estáticos de la aplicación y las guías generales.
 // Nunca guarda mensajes, correos, imágenes ni respuestas de la API.
-const CACHE = "pausasegura-v5";
+const CACHE = "pausasegura-v6";
 const ASSETS = [
   "./", "index.html", "manifest.json",
   "assets/css/app.css", "assets/vendor/bootstrap.min.css", "assets/vendor/lucide.min.js",
