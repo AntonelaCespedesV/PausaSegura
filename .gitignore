@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+samconfig.toml
+.claude/
+
+# Artefactos generados
+infrastructure/build/
+.aws-sam/
+dist/
+*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

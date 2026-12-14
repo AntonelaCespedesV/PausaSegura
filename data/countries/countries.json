@@ -1,0 +1,24 @@
+{
+  "_nota": "Para añadir un país: agrega una entrada aquí y sus entidades en entities/entities.json. El núcleo no cambia.",
+  "countries": {
+    "PE": {
+      "name": "Perú", "currency": "PEN", "currency_symbol": "S/", "language": "es",
+      "authorities": ["pe_divindat"],
+      "report_note": "En Perú puedes denunciar ante la DIVINDAT de la Policía Nacional o en una comisaría. Lleva tus evidencias.",
+      "financial_note": "Pide a tu entidad que registre el reclamo y te dé un número de constancia.",
+      "emergency_line": { "label": "Línea 1820: bloqueo de tarjetas y accesos", "number": "1820", "tel": "1820", "source": "https://elperuano.pe/noticia/308172--te-robaron-bloquea-tus-tarjetas-y-apps-con-el-1820-desde-cualquier-parte-del-mundo" }
+    },
+    "ES": {
+      "name": "España", "currency": "EUR", "currency_symbol": "€", "language": "es",
+      "authorities": ["es_incibe"],
+      "report_note": "En España puedes pedir orientación a INCIBE (017) y denunciar ante la Policía o la Guardia Civil.",
+      "financial_note": "Pide a tu entidad que registre la reclamación y conserva el justificante."
+    },
+    "XX": {
+      "name": "Otro país", "currency": "", "currency_symbol": "", "language": "es",
+      "authorities": [],
+      "report_note": "No contamos con información oficial verificada sobre las autoridades de tu país. Busca la unidad de delitos informáticos de tu policía.",
+      "financial_note": "Pide a tu entidad que registre el caso y te entregue una constancia."
+    }
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#114C43">
+  <meta name="description" content="PausaSegura: antes de confiar, verifica. Si algo sucede, te acompañamos.">
+  <title>PausaSegura · Antes de confiar, verifica</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#/" aria-label="PausaSegura, ir al inicio">
+        <img src="assets/icons/logo.svg" alt="" width="36" height="36">
+        <span>Pausa<b>Segura</b></span>
+      </a>
+      <nav class="topnav" aria-label="Principal">
+        <a href="#/" data-nav="inicio">Inicio</a>
+        <a href="#/analizar" data-nav="analizar">Analizar</a>
+        <a href="#/aprender" data-nav="aprender">Aprender</a>
+        <a href="#/proteccion" data-nav="proteccion">Mi protección</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="btn-emergency only-wide" href="#/emergencia">Creo que ya me estafaron</a>
+        <a class="icon-button" href="#/ajustes" aria-label="Idioma, país y accesibilidad"><span data-icon="settings-2"></span></a>
+      </div>
+    </div>
+  </header>
+
+  <div id="offline-banner" class="offline-banner" role="status" hidden>
+    Sin conexión: el análisis en la nube no está disponible. Las guías de emergencia sí.
+  </div>
+
+  <main id="main" class="container" tabindex="-1">
+    <noscript>PausaSegura necesita JavaScript para funcionar.</noscript>
+  </main>
+
+  <div class="bottom-stack only-narrow">
+  <a class="emergency-dock" href="#/emergencia"><span data-icon="life-buoy"></span> Creo que ya me estafaron</a>
+
+  <nav class="bottomnav" aria-label="Principal">
+    <a href="#/" data-nav="inicio"><span data-icon="house"></span>Inicio</a>
+    <a href="#/analizar" data-nav="analizar"><span data-icon="scan-search"></span>Analizar</a>
+    <a href="#/aprender" data-nav="aprender"><span data-icon="book-open"></span>Aprender</a>
+    <a href="#/proteccion" data-nav="proteccion"><span data-icon="shield-check"></span>Mi protección</a>
+  </nav>
+  </div>
+
+  <div id="toast" class="toast-area" role="status" aria-live="polite"></div>
+
+  <script src="assets/vendor/lucide.min.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

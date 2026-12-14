@@ -1,0 +1,79 @@
+{
+  "_nota": "Cada respuesta puede: 'raise' el nivel (high|verify), añadir 'note' (información dada por la persona) y sugerir 'plan'.",
+  "sets": {
+    "transferencia": [
+      { "id": "t_esperaba", "text": "¿Esperabas recibir dinero de esta entidad?", "answers": { "no": { "raise": "verify", "note": "No esperabas recibir dinero de esta entidad." }, "unsure": { "raise": "verify", "note": "No estás seguro de esperar ese dinero." }, "yes": { "note": "Dices que esperabas recibir dinero. Aun así, confírmalo en tus movimientos." } } },
+      { "id": "t_conoces", "text": "¿Conoces a la persona que supuestamente envió el pago?", "answers": { "no": { "raise": "verify", "note": "No conoces a quien supuestamente hizo el pago." }, "unsure": { "note": "No estás seguro de conocer a quien envía." }, "yes": { "note": "Conoces a la persona: confírmalo llamándole tú." } } },
+      { "id": "t_pagar", "text": "¿Te piden pagar algo para liberar el dinero?", "answers": { "yes": { "raise": "high", "note": "Te piden pagar para recibir el dinero." }, "unsure": { "raise": "verify", "note": "No está claro si piden un pago." } } },
+      { "id": "t_compartido", "text": "¿Ya compartiste alguna información o hiciste algún pago?", "answers": { "yes": { "raise": "high", "note": "Ya compartiste información o hiciste un pago.", "plan": "emergencia" }, "unsure": { "note": "No estás seguro de haber compartido información." } } }
+    ],
+    "familiar": [
+      { "id": "f_numero", "text": "¿Reconoces el número desde el que te escriben?", "answers": { "no": { "raise": "verify", "note": "No reconoces el número." }, "unsure": { "raise": "verify", "note": "No estás seguro del número." }, "yes": { "note": "El número te es conocido, pero una cuenta también puede ser robada." } } },
+      { "id": "f_contacto", "text": "¿Pudiste hablar con tu familiar en su número de siempre?", "answers": { "no": { "raise": "high", "note": "Todavía no confirmaste con tu familiar en su número habitual." }, "unsure": { "raise": "verify", "note": "No está confirmado que sea tu familiar." }, "yes": { "note": "Dices que hablaste con tu familiar en su número habitual." } } },
+      { "id": "f_dinero", "text": "¿Te piden dinero con urgencia?", "answers": { "yes": { "raise": "high", "note": "Te piden dinero con urgencia." } } }
+    ],
+    "empleo": [
+      { "id": "e_postulaste", "text": "¿Postulaste a esta empresa?", "answers": { "no": { "raise": "verify", "note": "No postulaste a esta empresa." } , "unsure": { "raise": "verify", "note": "No recuerdas haber postulado." } } },
+      { "id": "e_oficial", "text": "¿Viste la convocatoria en un canal oficial de la empresa?", "answers": { "no": { "raise": "verify", "note": "No encontraste la convocatoria en un canal oficial." }, "unsure": { "raise": "verify", "note": "No confirmaste la convocatoria en un canal oficial." } } },
+      { "id": "e_dinero", "text": "¿Te piden dinero para acceder al puesto?", "answers": { "yes": { "raise": "high", "note": "Te piden dinero para conseguir el trabajo." } } }
+    ],
+    "paquete": [
+      { "id": "p_espera", "text": "¿Estás esperando una encomienda?", "answers": { "no": { "raise": "verify", "note": "No esperas ningún paquete." }, "unsure": { "raise": "verify", "note": "No estás seguro de esperar un paquete." } } },
+      { "id": "p_empresa", "text": "¿Reconoces la empresa de transporte?", "answers": { "no": { "raise": "verify", "note": "No reconoces la empresa de transporte." } } },
+      { "id": "p_pago", "text": "¿Te piden pagar mediante un enlace que no esperabas?", "answers": { "yes": { "raise": "high", "note": "Piden un pago por un enlace inesperado." } } }
+    ],
+    "legal": [
+      { "id": "l_esperaba", "text": "¿Esperabas una comunicación de esa institución?", "answers": { "no": { "raise": "verify", "note": "No esperabas esta comunicación." }, "unsure": { "raise": "verify", "note": "No estás seguro de esperar esta comunicación." } } },
+      { "id": "l_pide", "text": "¿Te pide abrir un archivo o pagar dinero?", "answers": { "yes": { "raise": "high", "note": "La comunicación pide abrir un archivo o pagar." } } },
+      { "id": "l_verificado", "text": "¿Pudiste confirmarlo por otro medio?", "answers": { "no": { "raise": "verify", "note": "Aún no la confirmaste por un canal independiente." }, "yes": { "note": "Dices que confirmaste la comunicación por otro medio." } } }
+    ],
+    "comprobante": [
+      { "id": "c_movimientos", "text": "¿El dinero aparece en tus propios movimientos?", "answers": { "no": { "raise": "high", "note": "El dinero no aparece en tus movimientos. No entregues nada." }, "unsure": { "raise": "verify", "note": "Todavía no confirmaste el ingreso en tu aplicación." }, "yes": { "note": "Dices que el dinero sí aparece en tus movimientos." } } },
+      { "id": "c_monto", "text": "¿El monto recibido coincide con lo acordado?", "answers": { "no": { "raise": "verify", "note": "El monto no coincide." }, "unsure": { "note": "No estás seguro del monto." } } },
+      { "id": "c_captura", "text": "¿Solo tienes una captura que te envió la otra persona?", "answers": { "yes": { "raise": "verify", "note": "Solo tienes una captura enviada por otra persona." } } }
+    ],
+    "banco": [
+      { "id": "b_cliente", "text": "¿Tienes una cuenta en esa entidad?", "answers": { "no": { "raise": "verify", "note": "No tienes cuenta en esa entidad." }, "unsure": { "note": "No estás seguro de tener cuenta allí." } } },
+      { "id": "b_app", "text": "Si abres tú la aplicación oficial, ¿ves el mismo problema?", "answers": { "no": { "raise": "verify", "note": "Tu aplicación oficial no muestra ese problema." }, "unsure": { "raise": "verify", "note": "Aún no lo comprobaste en la aplicación oficial." } } },
+      { "id": "b_compartido", "text": "¿Ya escribiste alguna clave o código desde este mensaje?", "answers": { "yes": { "raise": "high", "note": "Ya escribiste una clave o código.", "plan": "emergencia" } } }
+    ],
+    "codigos": [
+      { "id": "k_pediste", "text": "¿Pediste tú ese código?", "answers": { "no": { "raise": "high", "note": "No pediste ningún código: alguien podría estar intentando entrar." }, "unsure": { "raise": "verify", "note": "No estás seguro de haber pedido el código." } } },
+      { "id": "k_compartido", "text": "¿Ya enviaste el código o la clave a alguien?", "answers": { "yes": { "raise": "high", "note": "Ya compartiste un código o clave.", "plan": "emergencia" } } }
+    ],
+    "compra": [
+      { "id": "v_vendedor", "text": "¿Pudiste comprobar quién vende, fuera de este chat?", "answers": { "no": { "raise": "verify", "note": "No verificaste al vendedor de forma independiente." }, "unsure": { "raise": "verify", "note": "No estás seguro de quién vende." } } },
+      { "id": "v_adelanto", "text": "¿Te piden pagar antes de ver o recibir el producto?", "answers": { "yes": { "raise": "verify", "note": "Piden el pago por adelantado." } } },
+      { "id": "v_pagaste", "text": "¿Ya enviaste dinero?", "answers": { "yes": { "note": "Ya enviaste dinero.", "plan": "emergencia" } } }
+    ],
+    "premio": [
+      { "id": "g_participaste", "text": "¿Te inscribiste en ese sorteo, beca o programa?", "answers": { "no": { "raise": "high", "note": "No participaste en ese sorteo o programa." }, "unsure": { "raise": "verify", "note": "No recuerdas haber participado." } } },
+      { "id": "g_pago", "text": "¿Te piden pagar o dar datos para entregarlo?", "answers": { "yes": { "raise": "high", "note": "Piden pago o datos para entregar el premio." } } }
+    ],
+    "inversion": [
+      { "id": "i_conoces", "text": "¿Conoces en persona a quien te ofrece invertir?", "answers": { "no": { "raise": "verify", "note": "No conoces en persona a quien ofrece la inversión." } } },
+      { "id": "i_autorizado", "text": "¿Comprobaste que esté autorizado por el regulador de tu país?", "answers": { "no": { "raise": "verify", "note": "No comprobaste que esté autorizado." }, "unsure": { "raise": "verify", "note": "No estás seguro de que esté autorizado." } } },
+      { "id": "i_retiro", "text": "¿Te piden pagar más para poder retirar tu dinero?", "answers": { "yes": { "raise": "high", "note": "Piden pagos para dejarte retirar tu dinero.", "plan": "emergencia" } } }
+    ],
+    "soporte": [
+      { "id": "s_iniciaste", "text": "¿Fuiste tú quien buscó ese soporte?", "answers": { "no": { "raise": "high", "note": "Te contactaron sin que pidieras soporte." }, "unsure": { "raise": "verify", "note": "No está claro quién inició el contacto." } } },
+      { "id": "s_instalaste", "text": "¿Ya instalaste algo que te pidieron?", "answers": { "yes": { "raise": "high", "note": "Ya instalaste una aplicación que te pidieron.", "plan": "emergencia" } } }
+    ],
+    "romance": [
+      { "id": "r_persona", "text": "¿Has visto en persona a quien te escribe?", "answers": { "no": { "raise": "verify", "note": "No conoces en persona a quien te escribe." } } },
+      { "id": "r_dinero", "text": "¿Te ha pedido dinero o inversiones?", "answers": { "yes": { "raise": "high", "note": "Esta persona te pide dinero." } } }
+    ],
+    "donacion": [
+      { "id": "d_conoces", "text": "¿Conoces a la organización o persona que pide la donación?", "answers": { "no": { "raise": "verify", "note": "No conoces a quien pide la donación." }, "unsure": { "raise": "verify", "note": "No estás seguro de quién pide la donación." } } }
+    ],
+    "alquiler": [
+      { "id": "a_visto", "text": "¿Viste el lugar en persona o en una plataforma con protección?", "answers": { "no": { "raise": "verify", "note": "No pudiste comprobar que el lugar exista." } } },
+      { "id": "a_adelanto", "text": "¿Te piden un adelanto antes de verlo?", "answers": { "yes": { "raise": "high", "note": "Piden un adelanto sin que hayas visto el lugar." } } }
+    ],
+    "general": [
+      { "id": "x_esperaba", "text": "¿Esperabas este mensaje?", "answers": { "no": { "raise": "verify", "note": "No esperabas este mensaje." }, "unsure": { "raise": "verify", "note": "No estás seguro de esperar este mensaje." } } },
+      { "id": "x_remitente", "text": "¿Reconoces a quien lo envía?", "answers": { "no": { "raise": "verify", "note": "No reconoces al remitente." } } },
+      { "id": "x_hiciste", "text": "¿Ya hiciste algo que te pedía?", "answers": { "yes": { "note": "Ya hiciste algo que pedía el mensaje.", "plan": "emergencia" } } }
+    ]
+  }
+}

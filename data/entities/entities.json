@@ -1,0 +1,111 @@
+{
+  "_nota": "status: 'verificado_pagina' = el dato se leyó en la página oficial citada. 'verificado_buscador' = aparece en resultados de búsqueda del dominio oficial, pero el sitio bloquea la lectura automática: revisar a mano antes de ampliar su uso. No agregar datos sin fuente oficial.",
+  "updated_at": "2026-12-13",
+  "entities": [
+    {
+      "id": "pe_bcp", "official_name": "Banco de Crédito del Perú (BCP)", "country": "PE", "category": "banco",
+      "aliases": ["bcp", "banco de credito", "viabcp", "banco de credito del peru"], "brand_tokens": ["bcp", "viabcp", "bancodecredito"],
+      "domains": ["viabcp.com"], "website": "https://www.viabcp.com", "security_page": "https://www.viabcp.com/seguridad",
+      "channel": { "phones": [{ "label": "Banca por Teléfono BCP", "number": "(01) 311-9898", "tel": "+5113119898" }], "emails": [], "links": [{ "label": "Seguridad BCP", "url": "https://www.viabcp.com/seguridad" }], "notes": "El BCP indica que sus enlaces oficiales contienen viabcp.com." },
+      "source": { "url": "https://www.viabcp.com/seguridad", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_yape", "official_name": "Yape", "country": "PE", "category": "billetera",
+      "aliases": ["yape", "yapeaste", "yapeo"], "brand_tokens": ["yape"],
+      "domains": ["yape.com.pe", "viabcp.com"], "website": "https://www.yape.com.pe", "security_page": "https://www.yape.com.pe/seguridad",
+      "channel": { "phones": [{ "label": "Bloqueo de tarjetas y apps (indica «Yape»)", "number": "1820", "tel": "1820" }], "emails": [], "links": [{ "label": "Centro de seguridad de Yape", "url": "https://www.yape.com.pe/seguridad" }, { "label": "Qué hacer si pierdes o te roban el celular", "url": "https://www.yape.com.pe/preguntas-frecuentes/temas-urgentes/46--con-quien-me-contacto-en-caso-de-robo-o-perdida-del-celular" }], "notes": "" },
+      "source": { "url": "https://www.yape.com.pe/seguridad", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_bbva", "official_name": "BBVA Perú", "country": "PE", "category": "banco",
+      "aliases": ["bbva", "bbva peru", "bbva continental"], "brand_tokens": ["bbva"],
+      "domains": ["bbva.pe", "bbva.com"], "website": "https://www.bbva.pe", "security_page": "https://www.bbva.pe/personas/seguridad/fraude-por-internet.html",
+      "channel": { "phones": [{ "label": "Banca por Teléfono BBVA Perú", "number": "(01) 595-0000", "tel": "+5115950000" }], "emails": [{ "label": "Reportar correos fraudulentos", "address": "bbvaseguridadl.pe@bbva.com" }], "links": [{ "label": "Fraude por internet (BBVA Perú)", "url": "https://www.bbva.pe/personas/seguridad/fraude-por-internet.html" }], "notes": "" },
+      "source": { "url": "https://www.bbva.pe/personas/seguridad/fraude-por-internet.html", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_interbank", "official_name": "Interbank", "country": "PE", "category": "banco",
+      "aliases": ["interbank", "banco interbank"], "brand_tokens": ["interbank"],
+      "domains": ["interbank.pe", "intercorp.com.pe"], "website": "https://interbank.pe", "security_page": "https://interbank.pe/buenas-practicas-de-seguridad",
+      "channel": { "phones": [{ "label": "Banca Telefónica (Lima)", "number": "(01) 311-9000", "tel": "+5113119000" }, { "label": "Banca Telefónica (provincias)", "number": "0801-00802", "tel": "080100802" }], "emails": [{ "label": "Reenviar correos sospechosos", "address": "correos-sospechosos@intercorp.com.pe" }], "links": [{ "label": "Protégete de los fraudes", "url": "https://interbank.pe/buenas-practicas-de-seguridad" }], "notes": "Interbank advierte que los estafadores pueden hacer que en tu pantalla aparezca su número: cuelga y llama tú." },
+      "source": { "url": "https://interbank.pe/centro-de-ayuda/protegete-de-los-fraudes/una-llamada-del-311-9000", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_scotiabank", "official_name": "Scotiabank Perú", "country": "PE", "category": "banco",
+      "aliases": ["scotiabank", "scotia"], "brand_tokens": ["scotiabank", "scotia"],
+      "domains": ["scotiabank.com.pe"], "website": "https://www.scotiabank.com.pe", "security_page": "https://www.scotiabank.com.pe/Personas/Canales-digitales/seguridad/seguridad",
+      "channel": { "phones": [{ "label": "Banca por Teléfono (Lima)", "number": "(01) 311-6000", "tel": "+5113116000" }], "emails": [], "links": [{ "label": "Consejos de seguridad", "url": "https://www.scotiabank.com.pe/Personas/Canales-digitales/seguridad/seguridad" }], "notes": "" },
+      "source": { "url": "https://www.scotiabank.com.pe/Personas/Canales-digitales/seguridad/seguridad", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_bn", "official_name": "Banco de la Nación", "country": "PE", "category": "banco",
+      "aliases": ["banco de la nacion", "multired"], "brand_tokens": ["bancodelanacion", "multired"],
+      "domains": ["bn.com.pe"], "website": "https://www.bn.com.pe", "security_page": "https://www.bn.com.pe/altoalfraude/seguridad-actua-inmediato.asp",
+      "channel": { "phones": [{ "label": "Banca Telefónica", "number": "0800-10700", "tel": "080010700" }], "emails": [], "links": [{ "label": "Alto al fraude: actúa de inmediato", "url": "https://www.bn.com.pe/altoalfraude/seguridad-actua-inmediato.asp" }], "notes": "El banco indica que nunca solicita claves ni códigos por llamada, SMS, correo o redes sociales." },
+      "source": { "url": "https://www.bn.com.pe/altoalfraude/seguridad-actua-inmediato.asp", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    },
+    {
+      "id": "pe_sunat", "official_name": "SUNAT", "country": "PE", "category": "gobierno",
+      "aliases": ["sunat", "superintendencia nacional de aduanas"], "brand_tokens": ["sunat"],
+      "domains": ["sunat.gob.pe"], "website": "https://www.sunat.gob.pe", "security_page": "https://www.sunat.gob.pe",
+      "channel": { "phones": [{ "label": "Central de Consultas (celular)", "number": "(01) 315-0730", "tel": "+5113150730" }, { "label": "Central de Consultas (fijo)", "number": "0-801-12-100", "tel": "080112100" }], "emails": [], "links": [{ "label": "Portal SUNAT", "url": "https://www.sunat.gob.pe" }], "notes": "Consulta tu Buzón Electrónico entrando tú mismo al portal." },
+      "source": { "url": "https://www.sunat.gob.pe", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    },
+    {
+      "id": "pe_serpost", "official_name": "Serpost", "country": "PE", "category": "postal",
+      "aliases": ["serpost", "correo del peru"], "brand_tokens": ["serpost"],
+      "domains": ["serpost.com.pe", "gob.pe"], "website": "https://www.serpost.com.pe", "security_page": "https://www.gob.pe/institucion/mtc/noticias/523440-serpost-alerta-sobre-modalidad-de-fraude-por-correo-electronico-mensajes-de-texto-y-whatsapp",
+      "channel": { "phones": [{ "label": "Call center Serpost", "number": "(01) 511-5110", "tel": "+5115115110" }], "emails": [{ "label": "Servicio al cliente", "address": "servicioalcliente@serpost.com.pe" }], "links": [{ "label": "Alerta oficial sobre fraudes a nombre de Serpost", "url": "https://www.gob.pe/institucion/mtc/noticias/523440-serpost-alerta-sobre-modalidad-de-fraude-por-correo-electronico-mensajes-de-texto-y-whatsapp" }], "notes": "Serpost indica que no solicita pagos mediante enlaces por correo, SMS o WhatsApp." },
+      "source": { "url": "https://www.gob.pe/institucion/mtc/noticias/523440-serpost-alerta-sobre-modalidad-de-fraude-por-correo-electronico-mensajes-de-texto-y-whatsapp", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "pe_divindat", "official_name": "Policía Nacional del Perú – DIVINDAT (delitos de alta tecnología)", "country": "PE", "category": "autoridad",
+      "aliases": ["divindat", "policia nacional del peru"], "brand_tokens": ["pnp", "divindat"],
+      "domains": ["policia.gob.pe", "gob.pe"], "website": "https://www.gob.pe/12801-como-actuar-frente-a-un-caso-de-grooming", "security_page": "",
+      "channel": { "phones": [{ "label": "DIVINDAT", "number": "(01) 431-8898", "tel": "+5114318898" }, { "label": "Línea gratuita", "number": "1818", "tel": "1818" }], "emails": [{ "label": "Correo DIVINDAT", "address": "divindat.depcpi@policia.gob.pe" }], "links": [], "notes": "Lleva tus evidencias (capturas, comprobantes). Confirma la sede antes de ir." },
+      "source": { "url": "https://www.gob.pe/12801-como-actuar-frente-a-un-caso-de-grooming", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "es_bde", "official_name": "Banco de España", "country": "ES", "category": "gobierno",
+      "aliases": ["banco de espana", "bank of spain", "bde"], "brand_tokens": ["bancodeespana", "bancoespana", "bde", "bankofspain"],
+      "domains": ["bde.es"], "website": "https://www.bde.es", "security_page": "https://www.bde.es/wbe/es/punto-informacion/contenidos/advertencias-publico/correos-fraudulentos/",
+      "channel": { "phones": [{ "label": "Banco de España", "number": "+34 91 338 50 00", "tel": "+34913385000" }], "emails": [], "links": [{ "label": "Advertencia oficial: correos fraudulentos", "url": "https://www.bde.es/wbe/es/punto-informacion/contenidos/advertencias-publico/correos-fraudulentos/" }], "notes": "El Banco de España indica que nunca envía ni solicita a la ciudadanía información confidencial por correo." },
+      "source": { "url": "https://www.bde.es/wbe/es/punto-informacion/contenidos/advertencias-publico/correos-fraudulentos/", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    },
+    {
+      "id": "es_santander", "official_name": "Banco Santander", "country": "ES", "category": "banco",
+      "aliases": ["santander", "banco santander"], "brand_tokens": ["santander"],
+      "domains": ["bancosantander.es", "gruposantander.es", "santander.com"], "website": "https://www.bancosantander.es", "security_page": "https://www.bancosantander.es/particulares/banca-online/seguridad-online",
+      "channel": { "phones": [{ "label": "Emergencias 24 h", "number": "+34 915 123 123", "tel": "+34915123123" }], "emails": [{ "label": "Reenviar correos sospechosos", "address": "phishing@gruposantander.es" }], "links": [{ "label": "Seguridad online", "url": "https://www.bancosantander.es/particulares/banca-online/seguridad-online" }], "notes": "" },
+      "source": { "url": "https://www.bancosantander.es/particulares/banca-online/seguridad-online", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    },
+    {
+      "id": "es_bbva", "official_name": "BBVA España", "country": "ES", "category": "banco",
+      "aliases": ["bbva", "bbva espana"], "brand_tokens": ["bbva"],
+      "domains": ["bbva.es", "bbva.com"], "website": "https://www.bbva.es", "security_page": "https://www.bbva.es/general/ayuda-urgente.html",
+      "channel": { "phones": [{ "label": "Si has sufrido un fraude", "number": "+34 900 102 801", "tel": "+34900102801" }], "emails": [], "links": [{ "label": "Ayuda urgente BBVA", "url": "https://www.bbva.es/general/ayuda-urgente.html" }], "notes": "" },
+      "source": { "url": "https://www.bbva.es/general/ayuda-urgente.html", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "es_correos", "official_name": "Correos (España)", "country": "ES", "category": "postal",
+      "aliases": ["correos express", "correos de espana", "sociedad estatal correos"], "brand_tokens": ["correos"],
+      "domains": ["correos.es", "correos.com"], "website": "https://www.correos.es", "security_page": "https://www.correos.es/es/es/atencion-al-cliente/seguridad-de-la-informacion",
+      "channel": { "phones": [{ "label": "Dudas sobre una comunicación", "number": "+34 915 197 197", "tel": "+34915197197" }], "emails": [], "links": [{ "label": "Verificador de correos y SMS de Correos", "url": "https://www.correos.es/es/es/atencion-al-cliente/seguridad-de-la-informacion/verificador-de-email" }], "notes": "" },
+      "source": { "url": "https://www.correos.es/es/es/atencion-al-cliente/seguridad-de-la-informacion", "method": "búsqueda en el dominio oficial" }, "verified_at": "2026-12-13", "status": "verificado_buscador"
+    },
+    {
+      "id": "es_incibe", "official_name": "INCIBE – Línea de ayuda en ciberseguridad", "country": "ES", "category": "autoridad",
+      "aliases": ["incibe"], "brand_tokens": ["incibe"],
+      "domains": ["incibe.es"], "website": "https://www.incibe.es", "security_page": "https://www.incibe.es/ciudadania/ayuda/reporte-de-fraude",
+      "channel": { "phones": [{ "label": "Línea gratuita 017", "number": "017", "tel": "017" }], "emails": [], "links": [{ "label": "Reportar un fraude (INCIBE)", "url": "https://www.incibe.es/ciudadania/ayuda/reporte-de-fraude" }], "notes": "Desde fuera de España el 017 puede no estar disponible; usa la página web." },
+      "source": { "url": "https://www.incibe.es/ciudadania/ayuda/reporte-de-fraude", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    },
+    {
+      "id": "gl_whatsapp", "official_name": "WhatsApp", "country": "GLOBAL", "category": "comunicacion",
+      "aliases": ["whatsapp", "wasap", "guasap"], "brand_tokens": ["whatsapp"],
+      "domains": ["whatsapp.com", "wa.me"], "website": "https://www.whatsapp.com", "security_page": "https://faq.whatsapp.com/1131652977717250",
+      "channel": { "phones": [], "emails": [], "links": [{ "label": "Recuperar una cuenta de WhatsApp", "url": "https://faq.whatsapp.com/1131652977717250" }], "notes": "" },
+      "source": { "url": "https://faq.whatsapp.com/1131652977717250", "method": "página oficial leída" }, "verified_at": "2026-12-13", "status": "verificado_pagina"
+    }
+  ]
+}

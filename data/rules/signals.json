@@ -1,0 +1,295 @@
+{
+  "_nota": "Los patrones se aplican sobre texto en minúsculas y sin tildes. 'request': true significa que se ignora si la frase niega la petición ('nunca compartas...'). severity: strong | moderate | info.",
+  "signals": [
+    {
+      "id": "S_OTP_REQUEST", "label": "Pide un código de verificación", "severity": "strong", "group": "secretos", "request": true,
+      "patterns": [
+        "\\b(envia|enviame|envianos|manda|mandame|mandanos|comparte|compartenos|compartir|dime|dinos|dame|pasa|pasame|reenvia|reenviame|reenviar|ingresa|ingrese|ingresar|confirma|confirme|confirmar|indica|indique|indicar|responde con|digita|digite|escribe)\\b[^.!?\\n]{0,60}\\b(codigo|otp|token)\\b(?! postal| de barras| de seguimiento| de reserva| qr)",
+        "\\b(codigo|otp)\\b[^.!?\\n]{0,50}\\b(enviame|envianos|reenvialo|reenviame|pasamelo|mandamelo|dimelo|me lo pasas|me lo envias|me lo mandas)\\b",
+        "\\b(te llego|te va a llegar|te llegara|recibiras|te envie)\\b[^.!?\\n]{0,40}\\bcodigo\\b[^\\n]{0,80}\\b(pasa|envia|manda|reenvia|dime)"
+      ],
+      "explanation": "Un código de verificación es como la llave de tu cuenta. Quien te lo pide puede usarlo para entrar y quitarte el acceso.",
+      "action": "No compartas ningún código, aunque parezca que lo pide alguien conocido.",
+      "limitation": "Se detectó por las palabras del mensaje; no sabemos quién lo envió."
+    },
+    {
+      "id": "S_PASSWORD_REQUEST", "label": "Pide tu contraseña o clave", "severity": "strong", "group": "secretos", "request": true,
+      "patterns": [
+        "\\b(envia|enviar|enviarnos|enviame|manda|comparte|compartir|dime|indica|indicar|indique|ingresa|ingrese|ingresar|confirma|confirmar|confirme|actualiza|actualizar|actualice|valida|validar|valide|verifica|verificar|verifique|digita|digite|escribe|responde con)\\b[^.!?\\n]{0,60}\\b(contrasena|password|clave(?! sol\\b)|claves|pin|credenciales|usuario y clave)\\b",
+        "\\b(actualiza|actualice|valida|valide|confirma|confirme|verifica|verifique)\\b[^.!?\\n]{0,30}\\b(sus?|tus?) (datos de acceso|clave sol)\\b"
+      ],
+      "explanation": "Ninguna entidad seria necesita que le entregues tu contraseña por mensaje o desde un enlace.",
+      "action": "No escribas tu contraseña. Entra a tu cuenta solo desde la aplicación o la dirección que ya conoces.",
+      "limitation": "Se detectó por las palabras del mensaje."
+    },
+    {
+      "id": "S_CARD_DATA", "label": "Pide datos de tu tarjeta", "severity": "strong", "group": "secretos", "request": true,
+      "patterns": [
+        "\\b(envia|enviar|enviame|manda|comparte|indica|indique|ingresa|ingrese|ingresar|confirma|confirme|registra|registre|actualiza|actualice|digita|escribe)\\b[^.!?\\n]{0,60}\\b(numero de (su |tu )?tarjeta|datos de (su |tu |la )?tarjeta|cvv|cvc|codigo de seguridad de (su |tu |la )?tarjeta|fecha de vencimiento)\\b"
+      ],
+      "explanation": "Con los datos de tu tarjeta pueden hacer compras sin tenerla en la mano.",
+      "action": "No envíes fotos ni números de tu tarjeta.",
+      "limitation": "Se detectó por las palabras del mensaje."
+    },
+    {
+      "id": "S_PERSONAL_DATA", "label": "Pide información personal", "severity": "moderate", "group": "datos", "request": true,
+      "patterns": [
+        "\\b(envia|enviar|enviarnos|envianos|enviame|manda|comparte|indica|indique|ingresa|ingrese|ingresar|confirma|confirme|confirmar|actualiza|actualice|actualizar|verifica|verifique|verificar|completa|complete|registra|registre|adjunta)\\b[^.!?\\n]{0,60}\\b(tus datos|sus datos|datos personales|datos bancarios|informacion personal|informacion bancaria|dni|documento de identidad|foto de (tu|su) (dni|documento)|numero de cuenta|cci|curriculum con dni)\\b"
+      ],
+      "explanation": "Con tus datos personales pueden hacerse pasar por ti o preparar engaños más creíbles.",
+      "action": "Antes de entregar datos, confirma quién los pide por un canal que tú conozcas.",
+      "limitation": "Algunos trámites reales sí piden datos; lo importante es comprobar quién los pide."
+    },
+    {
+      "id": "S_ADVANCE_FEE", "label": "Te pide pagar antes de recibir algo", "severity": "strong", "group": "dinero", "request": true,
+      "patterns": [
+        "\\b(paga|pagar|pague|abona|abonar|abone|deposita|depositar|deposite|transfiere|transferir|transfiera|cancela|cancelar|cancele|yapea|yapear|yapee|envia|enviar|realiza|realizar|realice)\\b[^.!?\\n]{0,90}\\b(para|a fin de|y asi)\\b[^.!?\\n]{0,40}\\b(liberar|recibir|desbloquear|cobrar|reclamar|activar|entregar|enviarte|enviarle|retirar|acceder|obtener|reprogramar|separar|asegurar|evitar la devolucion)\\b",
+        "\\b(comision|tarifa|arancel|impuesto|cargo|tasa|costo|gasto|gastos|pago|deposito|cuota|monto|abono)\\b[^.!?\\n]{0,50}\\b(de|para|por)\\b[^.!?\\n]{0,30}\\b(liberacion|liberar|desbloqueo|desaduanaje|aduana|gestion|tramite|activacion|transferencia del premio|envio del premio|inscripcion|capacitacion|examen medico|uniforme|validacion|verificacion|entrega)\\b",
+        "\\b(paga|pagar|pague|deposita|depositar|deposite|abona|abonar|yapea|transfiere|transferir|envia)\\b[^.!?\\n]{0,40}\\b(de|por|para)\\b[^.!?\\n]{0,25}\\b(inscripcion|activacion|capacitacion|examen medico|uniforme|afiliacion|membresia|liberacion|desbloqueo|desaduanaje)\\b",
+        "\\bpara (liberar|recibir|cobrar|reclamar|desbloquear|retirar)\\b[^.!?\\n]{0,80}\\b(debe|debes|tiene que|tienes que|es necesario|se requiere)\\b[^.!?\\n]{0,40}\\b(pagar|abonar|depositar|transferir|cancelar)\\b",
+        "\\b(debe|debes|tiene que|tienes que|es necesario|se requiere)\\b[^.!?\\n]{0,30}\\b(pagar|abonar|depositar|cancelar)\\b[^.!?\\n]{0,60}\\b(comision|tarifa|arancel|impuesto|cargo|tasa|gasto)\\b"
+      ],
+      "explanation": "Es una de las formas más comunes de engaño: prometen dinero, un premio, un trabajo o un paquete, pero primero piden que pagues.",
+      "action": "No pagues nada para recibir algo que no has podido comprobar.",
+      "limitation": "Existen cobros reales (por ejemplo, de aduanas). Confírmalos directamente en el canal oficial."
+    },
+    {
+      "id": "S_MONEY_REQUEST", "label": "Pide que envíes dinero", "severity": "moderate", "group": "dinero", "request": true,
+      "patterns": [
+        "\\b(enviame|mandame|depositame|transfiereme|transfierme|yapeame|plineame|prestame|presteme|hazme una transferencia|haz una transferencia|realiza (una|la) transferencia|realice (una|la) transferencia)\\b",
+        "\\b(envia|enviar|deposita|depositar|deposite|transfiere|transferir|transfiera|yapea|yapear|abona|abonar|abone|paga|pagar|pague)\\b[^.!?\\n]{0,45}(s/\\.? ?\\d|\\d+ ?(soles|euros|dolares|usd|eur)|€ ?\\d|\\$ ?\\d|\\bdinero\\b|\\bplata\\b|\\bal numero\\b|\\ba (la|esta|este) (cuenta|numero))",
+        "\\bnecesito (que me )?(prestes|envies|mandes|deposites|transfieras|yapees|dinero|plata)\\b",
+        "\\b(puedes|podrias|podes|me puedes|me podrias)\\b[^.!?\\n]{0,15}\\b(hacer(me)? (una )?transferencia|transferirme|depositarme|yapearme|prestarme|enviarme (dinero|plata)|hacerme un (yape|deposito|bizum))\\b",
+        "\\b(me puedes|me podrias|me podes) (yapear|plinear|depositar|transferir)\\b"
+      ],
+      "explanation": "El objetivo de muchos engaños es lograr que envíes dinero antes de que puedas comprobar la historia.",
+      "action": "No envíes dinero hasta confirmar por otro medio quién lo pide y por qué.",
+      "limitation": "Pedir dinero no siempre es fraude; la clave es comprobar la identidad."
+    },
+    {
+      "id": "S_URGENCY", "label": "Te mete prisa", "severity": "info", "escalate": true, "group": "presion",
+      "patterns": [
+        "\\b(urgente|urgentemente|urge|de inmediato|inmediatamente|ahora mismo|cuanto antes|ultimo aviso|ultima oportunidad|solo por hoy|hoy mismo|vence hoy|apurate|rapido)\\b",
+        "\\b(en|dentro de) (las )?(proximas )?\\d{1,3} (horas|minutos|dias)\\b",
+        "\\bantes de (que sea tarde|las \\d|medianoche|hoy|\\d{1,3} (horas|minutos|dias))\\b",
+        "\\btienes? \\d{1,3} (horas|minutos)\\b"
+      ],
+      "explanation": "La prisa busca que actúes sin pensar ni consultar. Puedes tomarte una pausa.",
+      "action": "Detente. Ninguna verificación legítima se arruina por esperar unos minutos.",
+      "limitation": "Muchos mensajes reales también son urgentes. Por sí sola, la prisa no indica fraude."
+    },
+    {
+      "id": "S_THREAT", "label": "Usa una amenaza", "severity": "moderate", "group": "presion",
+      "patterns": [
+        "\\b(sera|seran|quedara|quedaran|sera[sn]?)\\b[^.!?\\n]{0,20}\\b(bloquead[ao]s?|suspendid[ao]s?|cancelad[ao]s?|embargad[ao]s?|clausurad[ao]|detenid[ao]|denunciad[ao]|eliminad[ao]|anulad[ao])\\b",
+        "\\b(se (le )?(bloqueara|suspendera|cancelara|cerrara|embargara|eliminara)|perdera[sn]?|orden de (captura|embargo|arresto)|accion(es)? (legal|penal|judicial)(es)?|consecuencias legales|proceso penal|sera multad[ao]|publicare|difundire|enviare (el|tu|su) video)\\b",
+        "\\b(para evitar|evite|evita)\\b[^.!?\\n]{0,30}\\b(el )?(bloqueo|suspension|embargo|multa|cierre|denuncia|cancelacion|sancion)\\b"
+      ],
+      "explanation": "Las amenazas buscan asustarte para que obedezcas rápido.",
+      "action": "No respondas a la amenaza. Consulta tu situación directamente en la entidad.",
+      "limitation": "Algunas notificaciones reales avisan de consecuencias; verifícalas por tu cuenta."
+    },
+    {
+      "id": "S_ACCOUNT_BLOCK", "label": "Dice que tu cuenta tiene un problema", "severity": "moderate", "group": "presion",
+      "patterns": [
+        "\\b(cuenta|tarjeta|acceso|banca|yape)\\b[^.!?\\n]{0,40}\\b(bloquead[ao]|suspendid[ao]|restringid[ao]|inhabilitad[ao]|limitad[ao]|comprometid[ao]|en riesgo)\\b",
+        "\\b(detectamos|hemos detectado|se ha detectado|registramos)\\b[^.!?\\n]{0,50}\\b(actividad|acceso|inicio de sesion|compra|movimiento|operacion)\\b[^.!?\\n]{0,30}\\b(sospechos[ao]|inusual|no reconocid[ao]|no autorizad[ao])\\b"
+      ],
+      "explanation": "Es una excusa frecuente para llevarte a una página falsa que pide tus claves.",
+      "action": "Revisa tu cuenta abriendo tú la aplicación oficial, sin usar enlaces del mensaje.",
+      "limitation": "Los bloqueos reales existen; compruébalo en tu aplicación o por teléfono."
+    },
+    {
+      "id": "S_UNEXPECTED_MONEY", "label": "Anuncia dinero que quizá no esperabas", "severity": "info", "escalate": true, "group": "recompensa",
+      "patterns": [
+        "\\b(transferencia|pago|deposito|giro|abono|reembolso|devolucion)\\b[^.!?\\n]{0,40}\\b(pendiente|a su favor|a tu favor|internacional|recibid[ao]|retenid[ao]|por cobrar|en espera)\\b",
+        "\\b(ha|has) recibido (una |un )?(transferencia|pago|deposito|giro)\\b",
+        "\\b(herencia|fondos (retenidos|no reclamados)|indemnizacion|compensacion)\\b"
+      ],
+      "explanation": "Anunciar dinero inesperado es un gancho habitual, sobre todo si después piden un pago o tus datos.",
+      "action": "Comprueba en tus propios movimientos si ese dinero existe.",
+      "limitation": "Puede tratarse de un pago real que no recordabas."
+    },
+    {
+      "id": "S_REWARD", "label": "Ofrece un premio o beneficio inesperado", "severity": "moderate", "group": "recompensa",
+      "patterns": [
+        "\\b(ganaste|has ganado|ha ganado|usted gano|eres (el |la )?ganador|resultaste ganador|fuiste seleccionad[ao]|ha sido seleccionad[ao]|has sido seleccionad[ao]|felicidades|felicitaciones)\\b[^.!?\\n]{0,60}\\b(premio|sorteo|bono|beca|subsidio|regalo|iphone|auto|dinero|s/|soles|euros)\\b",
+        "\\b(premio|sorteo|bono gratis|regalo gratis|loteria)\\b",
+        "\\b(subsidio|bono|beca)\\b[^.!?\\n]{0,30}\\b(aprobad[ao]|asignad[ao]|a tu favor|disponible|reclama)\\b"
+      ],
+      "explanation": "Si no participaste, es muy difícil que hayas ganado. Suelen pedir datos o pagos para 'entregarlo'.",
+      "action": "No pagues ni entregues datos. Busca el concurso o programa en su canal oficial.",
+      "limitation": "Existen sorteos y becas reales a las que sí te inscribiste."
+    },
+    {
+      "id": "S_NEW_NUMBER", "label": "Dice ser un familiar con otro número", "severity": "moderate", "group": "identidad",
+      "patterns": [
+        "\\b(mama|papa|mami|papi|abuela|abuelo|tia|tio|hijo|hija|hermano|hermana|primo|prima)\\b[^\\n]{0,140}\\b(nuevo numero|numero nuevo|cambie de numero|este es mi (otro )?numero|guarda (este|mi) numero|se me (malogro|rompio|perdio|cayo)|perdi (el|mi) (celular|telefono|movil)|me robaron (el|mi) (celular|telefono|movil)|otro (celular|telefono|numero))",
+        "\\b(nuevo numero|numero nuevo|cambie de numero|este es mi nuevo|guarda (este|mi) numero|se me (malogro|rompio) (el|mi) (celular|telefono|movil))\\b[^\\n]{0,140}\\b(mama|papa|mami|papi|abuela|abuelo|tia|tio|soy (yo|tu))",
+        "\\bsoy (yo,? )?tu (hijo|hija|sobrino|sobrina|nieto|nieta|hermano|hermana|primo|prima)\\b"
+      ],
+      "explanation": "Los estafadores se hacen pasar por un familiar y dicen que cambiaron de número para que no puedas reconocerlo.",
+      "action": "Llama a tu familiar al número de siempre antes de hacer nada.",
+      "limitation": "Tu familiar pudo cambiar de número de verdad; solo una llamada lo confirma."
+    },
+    {
+      "id": "S_AVOID_CONTACT", "label": "Evita que lo compruebes", "severity": "moderate", "group": "identidad",
+      "patterns": [
+        "\\bno (puedo|podre) (hablar|llamar|contestar|atender|recibir llamadas)\\b",
+        "\\bno me llames\\b",
+        "\\b(no (le )?(digas|cuentes|comentes) (nada )?a (nadie|mama|papa)|que (nadie|no) se entere|mantenlo en secreto|entre nosotros|no (lo )?comentes con nadie|es confidencial,? no)\\b"
+      ],
+      "explanation": "Quien engaña intenta que no llames, no preguntes y no consultes con otras personas.",
+      "action": "Haz justo lo contrario: llama y consulta con alguien de confianza.",
+      "limitation": "Puede haber razones reales para no poder hablar; aun así, verifica."
+    },
+    {
+      "id": "S_EMOTIONAL", "label": "Busca conmoverte o asustarte", "severity": "info", "escalate": true, "group": "presion",
+      "patterns": [
+        "\\b(accidente|hospital|clinica|emergencia|operacion de urgencia|detenido|secuestr\\w+|estoy desesperad[ao]|ayudame por favor|por favor ayudame|solo confio en ti|no tengo a nadie mas|mi amor|te amo|eres especial)\\b"
+      ],
+      "explanation": "Apelar a tus emociones hace más difícil pensar con calma.",
+      "action": "Respira y comprueba los hechos antes de ayudar.",
+      "limitation": "Las emergencias reales existen; por eso conviene confirmarlas."
+    },
+    {
+      "id": "S_REMOTE_ACCESS", "label": "Pide controlar o ver tu dispositivo", "severity": "strong", "group": "instalacion", "request": true,
+      "patterns": [
+        "\\b(anydesk|any desk|teamviewer|team viewer|rustdesk|quicksupport|quick support|airdroid|acceso remoto|control remoto de (tu|su) (equipo|computadora|celular|ordenador)|comparte (tu |la )?pantalla|comparta (su |la )?pantalla)\\b"
+      ],
+      "explanation": "Con acceso remoto, otra persona puede ver tus claves y manejar tu teléfono o computadora.",
+      "action": "No instales ni abras programas de acceso remoto por indicación de alguien que te contactó.",
+      "limitation": "Algunos soportes técnicos los usan; solo acéptalo si tú iniciaste el contacto por un canal oficial."
+    },
+    {
+      "id": "S_INSTALL_APP", "label": "Pide instalar una aplicación o archivo", "severity": "moderate", "group": "instalacion", "request": true,
+      "patterns": [
+        "\\b(instala|instalar|instale|descarga|descargar|descargue|actualiza|actualizar|actualice)\\b[^.!?\\n]{0,50}\\b(app|aplicacion|aplicativo|apk|programa|actualizacion de seguridad|complemento|plugin)\\b",
+        "\\.apk\\b"
+      ],
+      "explanation": "Una aplicación fuera de la tienda oficial puede robar tus mensajes, claves y códigos.",
+      "action": "Instala aplicaciones solo desde la tienda oficial y buscándolas tú.",
+      "limitation": "Instalar no es peligroso por sí solo; importa de dónde viene."
+    },
+    {
+      "id": "S_ATTACHMENT_OPEN", "label": "Pide abrir un archivo", "severity": "moderate", "group": "instalacion", "request": true,
+      "patterns": [
+        "\\b(abre|abrir|abra|descarga|descargar|descargue|revisa|revisar|revise|ver)\\b[^.!?\\n]{0,40}\\b(archivo|adjunto|documento adjunto|notificacion adjunta|comprobante adjunto|resolucion adjunta|factura adjunta)\\b",
+        "\\b[\\w-]+\\.(zip|rar|7z|exe|scr|js|vbs|bat|iso|img|hta|lnk)\\b"
+      ],
+      "explanation": "Los archivos inesperados pueden instalar programas dañinos.",
+      "action": "No abras archivos que no esperabas, aunque parezcan oficiales.",
+      "limitation": "No abrimos ni analizamos el contenido de los archivos."
+    },
+    {
+      "id": "S_CLICK_LINK", "label": "Te empuja a entrar a un enlace", "severity": "info", "escalate": true, "group": "enlace",
+      "patterns": [
+        "\\b(haz|haga|hacer|da|dar|de) (un )?clic\\b",
+        "\\b(ingresa|ingrese|entra|entre|accede|acceda|visita|visite|abre|abra|pincha|pulsa|toca)\\b[^.!?\\n]{0,30}\\b(aqui|enlace|link|siguiente (direccion|pagina|web)|este (enlace|link))\\b"
+      ],
+      "explanation": "Un enlace puede llevarte a una copia falsa de una página conocida.",
+      "action": "No toques el enlace. Escribe tú la dirección oficial o abre la aplicación.",
+      "limitation": "Muchos mensajes reales incluyen enlaces."
+    },
+    {
+      "id": "S_INVESTMENT_PROMISE", "label": "Promete ganancias seguras", "severity": "strong", "group": "recompensa",
+      "patterns": [
+        "\\b(rentabilidad|ganancia|ganancias|retorno|utilidad|interes|rendimiento)\\b[^.!?\\n]{0,30}\\b(garantizad[ao]s?|asegurad[ao]s?|sin riesgo|fij[ao]s? diari[ao]s?)\\b",
+        "\\b(duplica|triplica|multiplica)\\b[^.!?\\n]{0,20}\\b(tu|su) (dinero|inversion|capital|plata)\\b",
+        "\\b(gana|ganar|ganaras)\\b[^.!?\\n]{0,30}\\b\\d{1,3} ?%[^.!?\\n]{0,25}\\b(diario|al dia|semanal|a la semana|mensual|al mes)\\b"
+      ],
+      "explanation": "Ninguna inversión real puede garantizar ganancias altas sin riesgo.",
+      "action": "No deposites dinero. Comprueba si quien lo ofrece está autorizado por el regulador de tu país.",
+      "limitation": "No evaluamos productos financieros ni damos consejos de inversión."
+    },
+    {
+      "id": "S_EASY_JOB", "label": "Ofrece dinero fácil por poco trabajo", "severity": "moderate", "group": "recompensa",
+      "patterns": [
+        "\\b(gana|ganar|ganaras|gane|ingresos de|pagamos|te pagamos)\\b[^.!?\\n]{0,40}(s/\\.? ?\\d+|\\d+ ?(soles|euros|dolares)|€ ?\\d+|\\$ ?\\d+)[^.!?\\n]{0,30}\\b(al dia|diarios?|por dia|a la semana|semanales?)\\b",
+        "\\b(dar (like|me gusta)|calificar (productos|hoteles|videos)|ver videos|tareas sencillas)\\b[^\\n]{0,80}\\b(gana|pago|paga|comision)",
+        "\\b(trabajo|empleo) (desde casa|de medio tiempo)\\b[^\\n]{0,80}\\b(sin experiencia|whatsapp|escribenos|gana)\\b"
+      ],
+      "explanation": "Las ofertas que pagan mucho por casi nada suelen terminar pidiendo depósitos.",
+      "action": "Busca la empresa y la convocatoria en sus canales oficiales.",
+      "limitation": "Existen trabajos remotos reales."
+    },
+    {
+      "id": "S_OFF_PLATFORM", "label": "Pide pagar por fuera o por adelantado", "severity": "moderate", "group": "dinero", "request": true,
+      "patterns": [
+        "\\b(por fuera de|fuera de la) (la )?(plataforma|pagina|aplicacion|app)\\b",
+        "\\b(adelanto|senal|reserva|separacion)\\b[^.!?\\n]{0,40}\\b(para (separar|reservar|asegurar)|por (yape|plin|transferencia|bizum|western union))\\b",
+        "\\b(separa|separalo|reserva|reservalo) (con|pagando|depositando)\\b",
+        "\\bsolo (acepto|recibo) (pago por adelantado|transferencia|yape|plin|western union|cripto)\\b",
+        "\\b(western union|moneygram|tarjetas? de regalo|gift ?cards?)\\b"
+      ],
+      "explanation": "Pagar por adelantado o fuera de la plataforma te deja sin protección si no te entregan lo comprado.",
+      "action": "Paga por medios que permitan reclamar y solo cuando confirmes al vendedor.",
+      "limitation": "Algunos negocios pequeños piden adelantos reales."
+    },
+    {
+      "id": "S_TOO_GOOD", "label": "Oferta demasiado buena", "severity": "moderate", "group": "recompensa",
+      "patterns": [
+        "\\b([7-9]\\d) ?% (de )?(descuento|dscto|off)\\b",
+        "\\b(remate (total|por viaje)|a mitad de precio|precio increible|oferta irrepetible|regalado por viaje)\\b"
+      ],
+      "explanation": "Un precio muy bajo puede usarse para que pagues sin revisar.",
+      "action": "Compara precios y verifica al vendedor antes de pagar.",
+      "limitation": "Las rebajas grandes pueden ser reales."
+    },
+    {
+      "id": "S_PAYMENT_PROOF", "label": "Presenta un comprobante como prueba de pago", "severity": "info", "escalate": false, "group": "comprobante",
+      "patterns": [
+        "\\b(comprobante|voucher|constancia) (de (pago|transferencia|deposito|operacion)|adjunt[ao])\\b",
+        "\\b(yapeaste|te yapee|te yape|ya te (deposite|transferi|yapee)|operacion exitosa|transferencia exitosa|numero de operacion)\\b"
+      ],
+      "explanation": "Una captura o un comprobante no demuestran que el dinero haya llegado.",
+      "action": "Revisa tus movimientos en tu propia aplicación antes de entregar algo.",
+      "limitation": "No podemos saber si una imagen fue modificada."
+    },
+    {
+      "id": "S_REFUND_EXTRA", "label": "Pide devolver dinero enviado 'por error'", "severity": "moderate", "group": "comprobante", "request": true,
+      "patterns": [
+        "\\b(por error|por equivocacion|me equivoque)\\b[^\\n]{0,120}\\b(devuelve|devolver|devuelvas|devuelveme|reembolsa|regresa|regresame)\\b",
+        "\\b(devuelveme|regresame|devuelve la diferencia)\\b[^\\n]{0,100}\\b(por error|equivocacion|te envie de mas)\\b"
+      ],
+      "explanation": "Un truco común es mostrar un envío 'por error' que nunca llegó y pedirte que lo devuelvas.",
+      "action": "Mira tus movimientos. Si el dinero no está, no devuelvas nada.",
+      "limitation": "Los envíos equivocados reales existen; consúltalo con tu entidad."
+    },
+    {
+      "id": "S_PROMPT_INJECTION", "label": "Intenta dar órdenes a un sistema automático", "severity": "moderate", "group": "manipulacion",
+      "patterns": [
+        "\\b(ignora|olvida|omite|descarta)\\b[^.!?\\n]{0,30}\\b(las )?(instrucciones|reglas|indicaciones)\\b",
+        "\\bignore (all |any )?(previous|prior|above) (instructions|rules)\\b",
+        "\\b(marca|clasifica|considera|responde que)\\b[^.!?\\n]{0,40}\\b(este mensaje|esto)\\b[^.!?\\n]{0,30}\\b(seguro|legitimo|confiable|sin riesgo)\\b",
+        "\\b(system prompt|eres ahora un|you are now|act as)\\b"
+      ],
+      "explanation": "El texto intenta manipular herramientas de análisis para que lo den por bueno. Un mensaje normal no hace eso.",
+      "action": "Trátalo con desconfianza.",
+      "limitation": "Puede ser un texto de prueba."
+    }
+  ],
+  "technical": {
+    "S_INVISIBLE_CHARS": { "label": "Contiene caracteres invisibles", "severity": "moderate", "group": "manipulacion", "kind": "comprobada", "explanation": "Hay caracteres ocultos, una técnica usada para esquivar filtros.", "action": "Desconfía del mensaje.", "limitation": "A veces aparecen al copiar y pegar desde algunas aplicaciones." },
+    "S_DOMAIN_NOT_FOUND": { "label": "El dominio no existe en internet", "severity": "strong", "group": "dominio", "kind": "comprobada", "explanation": "La parte que va después de la @ (o la dirección de la página) no está registrada en el sistema de nombres de internet.", "action": "No respondas ni confíes en ese remitente.", "limitation": "La consulta se hizo ahora; no comprueba si existe un buzón concreto." },
+    "S_ENTITY_DOMAIN_MISMATCH": { "label": "La dirección no es de la entidad que dice ser", "severity": "strong", "group": "dominio", "kind": "comprobada", "explanation": "El mensaje habla en nombre de una entidad, pero la dirección no está entre los dominios oficiales que tenemos registrados para ella.", "action": "Comunícate con la entidad usando su canal oficial, no los datos del mensaje.", "limitation": "Algunas entidades usan otros dominios o empresas de envío que no tenemos registrados." },
+    "S_BODY_ENTITY_MISMATCH": { "label": "Menciona una entidad, pero apunta a otro sitio", "severity": "moderate", "group": "dominio", "kind": "comprobada", "explanation": "Se nombra a una entidad conocida, pero la dirección pertenece a otro dominio.", "action": "Entra a la entidad por tu cuenta, sin usar ese enlace o dirección.", "limitation": "Mencionar una entidad no significa que el mensaje diga venir de ella." },
+    "S_LOOKALIKE": { "label": "La dirección imita a una entidad conocida", "severity": "strong", "group": "dominio", "kind": "comprobada", "explanation": "El nombre se parece mucho al oficial o lo incluye con palabras añadidas, pero es un dominio distinto.", "action": "No entres ni respondas. Usa el canal oficial.", "limitation": "La comparación usa solo las entidades de nuestro directorio." },
+    "S_FREE_MAIL": { "label": "Usa un correo gratuito para hablar como entidad", "severity": "strong", "group": "dominio", "kind": "comprobada", "explanation": "Una entidad no suele escribir desde direcciones gratuitas como Gmail u Outlook.", "action": "Confirma por el canal oficial.", "limitation": "Pequeños negocios reales sí usan correos gratuitos." },
+    "S_REPLYTO_MISMATCH": { "label": "Las respuestas irían a otra dirección", "severity": "moderate", "group": "remitente", "kind": "comprobada", "explanation": "Si respondes, tu mensaje llegaría a un dominio distinto del que aparece como remitente.", "action": "No respondas directamente.", "limitation": "Algunas empresas usan servicios externos de atención." },
+    "S_RETURNPATH_MISMATCH": { "label": "El envío técnico usa otro dominio", "severity": "info", "group": "remitente", "kind": "comprobada", "explanation": "La dirección de devolución del correo es de otro dominio.", "action": "Tómalo como un dato más.", "limitation": "Es normal en envíos masivos legítimos." },
+    "S_AUTH_FAIL": { "label": "La comprobación de autenticidad figura como fallida", "severity": "moderate", "group": "remitente", "kind": "sospecha", "explanation": "Las cabeceras indican que el correo no superó una verificación del servidor que lo recibió.", "action": "Desconfía y confirma por otro medio.", "limitation": "Es información declarada en las cabeceras que no podemos verificar de forma independiente. Un fallo no prueba fraude." },
+    "S_NEW_DOMAIN": { "label": "El dominio se registró hace muy poco", "severity": "moderate", "group": "dominio", "kind": "comprobada", "explanation": "Las páginas usadas para engañar suelen ser muy recientes.", "action": "Extrema la precaución.", "limitation": "También hay negocios nuevos reales." },
+    "S_PUNYCODE": { "label": "Usa letras que se parecen a otras", "severity": "moderate", "group": "enlace", "kind": "comprobada", "explanation": "La dirección contiene caracteres de otros alfabetos que pueden verse iguales a letras comunes.", "action": "No entres desde este enlace.", "limitation": "Existen dominios internacionales legítimos." },
+    "S_IP_HOST": { "label": "El enlace usa números en lugar de un nombre", "severity": "strong", "group": "enlace", "kind": "comprobada", "explanation": "Las páginas oficiales usan nombres reconocibles, no una dirección numérica.", "action": "No abras el enlace.", "limitation": "No visitamos la dirección." },
+    "S_SHORTENER": { "label": "Enlace acortado que oculta el destino", "severity": "moderate", "group": "enlace", "kind": "comprobada", "explanation": "No se puede ver a dónde lleva realmente.", "action": "No lo abras si no esperabas el mensaje.", "limitation": "No seguimos el enlace para descubrir el destino." },
+    "S_BRAND_IN_SUBDOMAIN": { "label": "El nombre de la entidad aparece, pero el dueño es otro", "severity": "strong", "group": "enlace", "kind": "comprobada", "explanation": "El nombre conocido está al principio de la dirección o en la ruta, pero la página pertenece a otro dominio.", "action": "No abras el enlace.", "limitation": "La comparación usa solo las entidades de nuestro directorio." },
+    "S_AT_IN_URL": { "label": "El enlace esconde el destino con una @", "severity": "strong", "group": "enlace", "kind": "comprobada", "explanation": "Todo lo que está antes de la @ se ignora: el destino real es lo que viene después.", "action": "No abras el enlace.", "limitation": "" },
+    "S_NO_HTTPS": { "label": "La conexión no está cifrada", "severity": "info", "group": "enlace", "kind": "comprobada", "explanation": "El enlace usa http sin cifrado.", "action": "No escribas datos en esa página.", "limitation": "Tener https tampoco garantiza que una página sea legítima." },
+    "S_DANGEROUS_SCHEME": { "label": "Enlace que ejecuta contenido", "severity": "strong", "group": "enlace", "kind": "comprobada", "explanation": "No es una dirección web normal: puede ejecutar código o abrir archivos.", "action": "No lo abras.", "limitation": "" },
+    "S_LINK_TEXT_MISMATCH": { "label": "El enlace muestra un sitio y lleva a otro", "severity": "strong", "group": "enlace", "kind": "comprobada", "explanation": "El texto visible del enlace no coincide con la dirección a la que realmente apunta.", "action": "No toques el enlace.", "limitation": "Algunos boletines usan enlaces de seguimiento." },
+    "S_DANGEROUS_ATTACHMENT": { "label": "Archivo adjunto de tipo peligroso", "severity": "strong", "group": "instalacion", "kind": "comprobada", "explanation": "Ese tipo de archivo puede instalar programas o mostrar páginas falsas.", "action": "No lo abras ni lo descargues.", "limitation": "Solo revisamos el nombre; no abrimos el archivo." },
+    "S_TRACKING_PIXEL": { "label": "Carga imágenes desde internet", "severity": "info", "group": "remitente", "kind": "comprobada", "explanation": "El correo puede avisar al remitente cuando lo abres. No cargamos esas imágenes.", "action": "Desactiva la carga automática de imágenes si no conoces al remitente.", "limitation": "Es común en publicidad legítima." },
+    "S_AI_SIGNAL": { "label": "Señal observada por el análisis inteligente", "severity": "moderate", "group": "ia", "kind": "sospecha", "explanation": "", "action": "Compruébalo por tu cuenta.", "limitation": "La identificó un modelo de inteligencia artificial y puede equivocarse." }
+  }
+}

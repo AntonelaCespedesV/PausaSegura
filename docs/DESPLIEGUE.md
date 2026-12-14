@@ -1,0 +1,185 @@
+# Despliegue en AWS
+
+Tiempo orientativo: entre 20 y 40 minutos la primera vez. La forma más sencilla es **AWS CloudShell** (terminal en el navegador, con AWS CLI y SAM CLI ya instalados), sin instalar nada en tu equipo ni crear claves.
+
+Región sugerida: `us-east-1` (Norte de Virginia). Comprueba allí la disponibilidad de Bedrock, Textract y Polly neural.
+
+## 0. Antes de empezar
+
+- Una cuenta de AWS y un usuario con permisos para CloudFormation, IAM, Lambda, API Gateway, S3, DynamoDB, CloudWatch, Bedrock y Amplify. No uses el usuario raíz.
+- Crea un **presupuesto** en *Billing > Budgets* con alerta por correo.
+
+## 1. Subir el código a GitHub
+
+En tu equipo, desde la carpeta del proyecto (crea antes un repositorio público vacío en GitHub):
+
+```powershell
+git init -b main
+```
+
+```powershell
+git add .
+```
+
+```powershell
+git status
+```
+
+Revisa que no aparezcan `.env`, claves ni datos personales.
+
+```powershell
+git commit -m "PausaSegura: MVP"
+```
+
+```powershell
+git remote add origin https://github.com/TU_USUARIO/pausasegura.git
+```
+
+```powershell
+git push -u origin main
+```
+
+## 2. Habilitar y probar Bedrock
+
+1. Consola de **Amazon Bedrock** > catálogo de modelos. Elige un modelo de texto (uno pequeño y económico basta) y pruébalo en el *Playground*. Si pide solicitar acceso o completar un formulario de caso de uso, hazlo.
+2. En CloudShell, busca el identificador que se usa para invocarlo (muchos modelos exigen un *perfil de inferencia*):
+
+```bash
+aws bedrock list-inference-profiles --region us-east-1 --query "inferenceProfileSummaries[].inferenceProfileId" --output text
+```
+
+3. Pruébalo:
+
+```bash
+aws bedrock-runtime converse --region us-east-1 --model-id TU_MODEL_ID \
+  --messages '[{"role":"user","content":[{"text":"Responde solo: OK"}]}]'
+```
+
+Sin Bedrock puedes desplegar igual dejando el modelo vacío: funcionan las reglas.
+
+## 3. Probar Polly
+
+```bash
+aws polly synthesize-speech --region us-east-1 --voice-id Lupe --engine neural \
+  --output-format mp3 --text "Antes de confiar, verifica." prueba.mp3
+```
+
+Textract no requiere habilitación; se prueba desde la app en el paso 8.
+
+## 4. Desplegar el backend
+
+En CloudShell:
+
+```bash
+git clone https://github.com/TU_USUARIO/pausasegura.git
+cd pausasegura
+python3 scripts/build_lambda.py
+sam deploy --guided --template-file infrastructure/template.yaml --capabilities CAPABILITY_IAM
+```
+
+Respuestas sugeridas:
+
+| Pregunta | Respuesta |
+|---|---|
+| Stack Name | `pausasegura` |
+| AWS Region | `us-east-1` |
+| AllowedOrigin | deja el valor por defecto (se cambia en el paso 7) |
+| BedrockModelId | el identificador del paso 2, o vacío |
+| Resto de parámetros | por defecto |
+| `... has no authentication. Is this okay?` | `y` en todas (es una app pública sin inicio de sesión) |
+| Save arguments to configuration file | `y` |
+
+Anota las salidas `ApiUrl` y `BucketName`. Comprueba:
+
+```bash
+curl https://TU_API.execute-api.us-east-1.amazonaws.com/api/health
+```
+
+### Empaquetado de dependencias
+
+`scripts/build_lambda.py` copia `backend/` y `data/` a `infrastructure/build/` e instala las dependencias como paquetes para Linux x86_64 y Python 3.13. No usa Docker ni `sam build`.
+
+## 5. Subir el catálogo a S3
+
+```bash
+aws s3 cp data/entities/entities.json s3://TU_BUCKET/catalog/entities.json
+```
+
+Es opcional: si falta, se usa la copia empaquetada. Permite actualizar canales sin volver a desplegar.
+
+## 6. Publicar el frontend en Amplify
+
+### Opción A: subir un zip
+
+```bash
+python3 scripts/package_frontend.py --api https://TU_API.execute-api.us-east-1.amazonaws.com
+```
+
+1. En CloudShell: *Actions > Download file* y escribe `pausasegura/dist/pausasegura-frontend.zip`.
+2. Consola de **AWS Amplify** > *Create new app* > *Deploy without Git* > sube el zip.
+3. En *Hosting > Custom headers*, pega el contenido de `customHttp.yml`.
+
+### Opción B: conectar GitHub
+
+En Amplify elige tu repositorio (usará `amplify.yml`) y crea la variable de entorno `API_URL` con el valor de `ApiUrl`.
+
+Anota la URL, por ejemplo `https://main.d1234abcd.amplifyapp.com`.
+
+## 7. Restringir CORS a tu URL
+
+```bash
+sam deploy --guided --template-file infrastructure/template.yaml --capabilities CAPABILITY_IAM
+```
+
+Mantén los valores anteriores y cambia `AllowedOrigin` por la URL de Amplify, **sin barra final**. Hasta completar este paso, el navegador bloqueará las llamadas desde Amplify.
+
+Después añade la URL pública al `README.md`.
+
+## 8. Lista de comprobación
+
+- [ ] `/api/health` responde y `ai_configured` es `true` si configuraste Bedrock.
+- [ ] Analizar el ejemplo "Un hijo pide dinero" muestra "Alto riesgo" y la explicación de la IA.
+- [ ] Subir una captura **ficticia** devuelve su texto (Textract).
+- [ ] "Escuchar explicación" suena sin decir "Usando la voz de tu dispositivo" (Polly).
+- [ ] En el celular, la app se puede instalar y las guías de emergencia abren sin conexión.
+
+Si la IA no aparece, revisa en CloudWatch Logs la línea `bedrock_unavailable error=...`: `AccessDeniedException` indica permisos o acceso al modelo; `ValidationException`, un identificador incorrecto.
+
+## Permisos IAM
+
+Los crea la plantilla ([infrastructure/template.yaml](../infrastructure/template.yaml)):
+
+| Función | Permisos |
+|---|---|
+| Análisis | `bedrock:InvokeModel` (solo con modelo), `s3:GetObject` en `catalog/*`, `dynamodb:UpdateItem` |
+| Imágenes | `textract:DetectDocumentText`, `dynamodb:UpdateItem` |
+| Voz | `polly:SynthesizeSpeech`, `s3:GetObject/PutObject` en `audio/*`, `dynamodb:UpdateItem` |
+| Catálogo | `s3:GetObject` en `catalog/*` |
+
+Por defecto `BedrockResourceArns` permite cualquier modelo. Para reducirlo, pon el ARN del perfil de inferencia y los de los modelos que enruta:
+
+```bash
+aws bedrock get-inference-profile --inference-profile-identifier TU_PERFIL \
+  --query "[inferenceProfileArn, models[].modelArn]" --output text
+```
+
+## Costos y cómo evitar gastos
+
+Los servicios **pueden generar cargos**; no des por hecho que sean gratuitos. Consulta las páginas de precios vigentes. Principales motores de costo: tokens de Bedrock, páginas de Textract y caracteres de Polly. El resto suele ser pequeño con poco tráfico.
+
+Protecciones incluidas: límite de 5 solicitudes por segundo (ráfaga 10), cupos diarios por servicio, registros con 7 días de retención y audio en caché con 30 días de vida.
+
+Recomendaciones: presupuesto con alertas, cupos bajos fuera de la demo (`DailyLimit... = 0` apaga un servicio) y eliminar todo al terminar. Los límites de velocidad y cupos propios de tu cuenta se ven en *Service Quotas*.
+
+## Eliminar los recursos
+
+```bash
+aws s3 rm s3://TU_BUCKET --recursive
+sam delete --stack-name pausasegura
+```
+
+Además:
+
+1. En Amplify, elimina la aplicación.
+2. En CloudFormation, el stack `aws-sam-cli-managed-default` guarda los paquetes subidos por SAM: vacía su bucket y elimínalo si no lo usas para otros proyectos.
+3. Revisa *Billing* al día siguiente.

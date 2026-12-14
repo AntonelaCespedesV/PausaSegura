@@ -1,0 +1,290 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: PausaSegura - API serverless (API Gateway, Lambda, Bedrock, Textract, Polly, S3, DynamoDB, CloudWatch)
+
+# Antes de desplegar:  python scripts/build_lambda.py
+# El frontend se publica aparte en AWS Amplify Hosting (ver docs/DESPLIEGUE.md).
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:8000
+    Description: Origen exacto del frontend (https://rama.idapp.amplifyapp.com), sin barra final.
+    AllowedPattern: "^https?://[^/*]+$"
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: ID de modelo o de perfil de inferencia habilitado en tu cuenta. Vacio = sin IA (solo reglas).
+  BedrockRegion:
+    Type: String
+    Default: ""
+    Description: Region de Bedrock si es distinta a la del despliegue.
+  BedrockResourceArns:
+    Type: CommaDelimitedList
+    Default: "arn:aws:bedrock:*::foundation-model/*,arn:aws:bedrock:*:*:inference-profile/*"
+    Description: Recursos que Lambda puede invocar. Reducelos a tu modelo (ver docs/DESPLIEGUE.md).
+  PollyVoice:
+    Type: String
+    Default: Lupe
+  DailyLimitBedrock:
+    Type: Number
+    Default: 400
+    MinValue: 0
+  DailyLimitTextract:
+    Type: Number
+    Default: 100
+    MinValue: 0
+  DailyLimitPolly:
+    Type: Number
+    Default: 300
+    MinValue: 0
+
+Conditions:
+  HasModel: !Not [!Equals [!Ref BedrockModelId, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    CodeUri: build/
+    MemorySize: 512
+    Timeout: 28
+    Environment:
+      Variables:
+        STAGE: prod
+
+Resources:
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 10
+        ThrottlingRateLimit: 5
+
+  # Catalogo de entidades y audio de las guias fijas. Nunca contenido de usuarios.
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      LifecycleConfiguration:
+        Rules:
+          - Id: expirar-audio
+            Status: Enabled
+            Prefix: audio/
+            ExpirationInDays: 30
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SoloTLS
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource: [!GetAtt Bucket.Arn, !Sub "${Bucket.Arn}/*"]
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  # Solo contadores diarios por servicio, para limitar el gasto de una URL publica.
+  QuotaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  AnalyzeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  ExtractLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  AudioLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+  CatalogLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.analyze.lambda_handler
+      LoggingConfig:
+        LogGroup: !Ref AnalyzeLogs
+      Environment:
+        Variables:
+          CATALOG_BUCKET: !Ref Bucket
+          QUOTA_TABLE: !Ref QuotaTable
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          DAILY_LIMIT_BEDROCK: !Ref DailyLimitBedrock
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt QuotaTable.Arn
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub "${Bucket.Arn}/catalog/*"
+            - !If
+              - HasModel
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Ref BedrockResourceArns
+              - !Ref AWS::NoValue
+      Events:
+        Message:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/analyze/message}
+        Email:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/analyze/email}
+        Url:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/analyze/url}
+        Context:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/analyze/context}
+        Plan:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/protection/plan}
+        Report:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/report/generate}
+
+  ExtractFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.extract.lambda_handler
+      LoggingConfig:
+        LogGroup: !Ref ExtractLogs
+      Environment:
+        Variables:
+          QUOTA_TABLE: !Ref QuotaTable
+          DAILY_LIMIT_TEXTRACT: !Ref DailyLimitTextract
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: textract:DetectDocumentText
+              Resource: "*" # Textract no admite permisos por recurso
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt QuotaTable.Arn
+      Events:
+        Image:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/extract/image}
+
+  AudioFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.audio.lambda_handler
+      LoggingConfig:
+        LogGroup: !Ref AudioLogs
+      Environment:
+        Variables:
+          CATALOG_BUCKET: !Ref Bucket
+          QUOTA_TABLE: !Ref QuotaTable
+          POLLY_VOICE: !Ref PollyVoice
+          DAILY_LIMIT_POLLY: !Ref DailyLimitPolly
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: "*" # Polly no admite permisos por voz
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub "${Bucket.Arn}/audio/*"
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt QuotaTable.Arn
+      Events:
+        Speak:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: /api/audio}
+
+  CatalogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.catalog.lambda_handler
+      MemorySize: 256
+      LoggingConfig:
+        LogGroup: !Ref CatalogLogs
+      Environment:
+        Variables:
+          CATALOG_BUCKET: !Ref Bucket
+          QUOTA_TABLE: !Ref QuotaTable # solo informa en /api/health
+          BEDROCK_MODEL_ID: !Ref BedrockModelId # solo informa en /api/health
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub "${Bucket.Arn}/catalog/*"
+      Events:
+        Entities:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: /api/entities}
+        Cases:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: /api/learning/cases}
+        Health:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: /api/health}
+
+  ApiErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: PausaSegura responde con errores 5xx
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  ApiUrl:
+    Description: URL base de la API (para scripts/package_frontend.py)
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  BucketName:
+    Description: Bucket del catalogo (subir data/entities/entities.json a catalog/)
+    Value: !Ref Bucket
+  AllowedOriginConfigured:
+    Value: !Ref AllowedOrigin

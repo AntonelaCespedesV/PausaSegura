@@ -1,0 +1,39 @@
+// Solo guarda archivos estáticos de la aplicación y las guías generales.
+// Nunca guarda mensajes, correos, imágenes ni respuestas de la API.
+const CACHE = "pausasegura-v3";
+const ASSETS = [
+  "./", "index.html", "manifest.json",
+  "assets/css/app.css", "assets/vendor/bootstrap.min.css", "assets/vendor/lucide.min.js",
+  "assets/vendor/fonts/nunito-sans-latin-400-normal.woff2", "assets/vendor/fonts/nunito-sans-latin-600-normal.woff2",
+  "assets/vendor/fonts/nunito-sans-latin-700-normal.woff2", "assets/vendor/fonts/nunito-sans-latin-800-normal.woff2",
+  "assets/icons/logo.svg", "assets/icons/icon-192.png",
+  "assets/js/app.js", "assets/js/api.js", "assets/js/config.js", "assets/js/privacy.js", "assets/js/store.js", "assets/js/ui.js",
+  "assets/js/views/home.js", "assets/js/views/analyze.js", "assets/js/views/result.js", "assets/js/views/plan.js",
+  "assets/js/views/learn.js", "assets/js/views/protection.js", "assets/js/views/settings.js",
+  "data/guides.json", "data/cases.json", "data/directory.json", "data/examples.json",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.includes("/api/")) return;
+  // Primero la red (para recibir cambios); si no hay conexión, la copia guardada.
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then((hit) => hit || (event.request.mode === "navigate" ? caches.match("index.html") : Response.error()))),
+  );
+});

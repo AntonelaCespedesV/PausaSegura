@@ -1,0 +1,116 @@
+{
+  "cases": [
+    { "id": "familiar_numero", "title": "El familiar que cambió de número", "icon": "users", "from": "Número desconocido · WhatsApp",
+      "text": "Hola mami, se me malogró el celular. Este es mi nuevo número. ¿Me puedes yapear S/ 300 ahora? Luego te explico.",
+      "question": "¿Qué harías primero?",
+      "options": [
+        { "text": "Yapear rápido, puede ser una urgencia", "correct": false, "feedback": "La prisa es justo lo que busca un estafador. Antes hay que comprobar quién escribe." },
+        { "text": "Llamar a mi hijo a su número de siempre", "correct": true, "feedback": "Así es. Una llamada al número conocido aclara todo en un minuto." },
+        { "text": "Preguntarle por el chat si de verdad es él", "correct": false, "feedback": "Quien engaña responderá que sí. Hay que usar otro canal." }
+      ], "tip": "Acuerden en familia una palabra clave para emergencias." },
+    { "id": "banco_extranjero", "title": "El supuesto banco extranjero", "icon": "globe", "from": "transferencias@banco-ejemplo-pagos.example",
+      "text": "Tiene una transferencia de 4.850 € a su favor. Para liberarla debe abonar una tasa de 120 € hoy mismo.",
+      "question": "¿Qué te dice este correo?",
+      "options": [
+        { "text": "Que tengo dinero, pagaré la tasa para recibirlo", "correct": false, "feedback": "Pedir un pago para liberar dinero es una de las trampas más comunes." },
+        { "text": "Que conviene desconfiar y revisar mis movimientos con mi propio banco", "correct": true, "feedback": "Correcto. No pagues y comprueba en tus canales habituales." },
+        { "text": "Que es falso solo porque viene de otro país", "correct": false, "feedback": "El país no basta. Lo sospechoso es el pago previo y la dirección que no corresponde." }
+      ], "tip": "Mira lo que va después de la @: ahí está quién envía." },
+    { "id": "paquete", "title": "El paquete retenido", "icon": "package", "from": "SMS de un número desconocido",
+      "text": "Su paquete está retenido en aduana. Pague S/ 9.90 en entregas-rapidas.example/pago para liberarlo.",
+      "question": "No estás seguro de esperar algo. ¿Qué haces?",
+      "options": [
+        { "text": "Entrar al enlace, el monto es pequeño", "correct": false, "feedback": "El monto pequeño es el anzuelo: lo que buscan son los datos de tu tarjeta." },
+        { "text": "Consultar el envío en el canal oficial de la empresa de correo", "correct": true, "feedback": "Bien. Si el paquete existe, lo verás allí." },
+        { "text": "Responder pidiendo más información", "correct": false, "feedback": "Responder confirma que tu número está activo." }
+      ], "tip": "Llega a las páginas escribiendo tú la dirección." },
+    { "id": "oferta_laboral", "title": "La oferta laboral", "icon": "briefcase", "from": "Reclutadora · WhatsApp",
+      "text": "¡Fuiste seleccionado! Gana S/ 200 diarios calificando hoteles. Solo deposita S/ 50 para activar tu cuenta.",
+      "question": "¿Cuál es la señal más clara?",
+      "options": [
+        { "text": "Que me piden dinero para trabajar", "correct": true, "feedback": "Exacto. Un empleo real no te cobra por empezar." },
+        { "text": "Que me escriben por WhatsApp", "correct": false, "feedback": "Algunas empresas reales usan WhatsApp. Lo grave es el depósito." },
+        { "text": "Ninguna, es una buena oportunidad", "correct": false, "feedback": "Mucho dinero por poco esfuerzo y un depósito previo es un engaño típico." }
+      ], "tip": "Busca la vacante en la web oficial de la empresa." },
+    { "id": "comprobante_pago", "title": "El comprobante de pago", "icon": "receipt", "from": "Cliente en tu tienda",
+      "text": "Ya te yapeé, mira la captura. Entrégame el producto que estoy apurado.",
+      "question": "Eres la persona que vende. ¿Qué haces?",
+      "options": [
+        { "text": "Entregar, la captura se ve bien", "correct": false, "feedback": "Una captura no demuestra que el dinero haya llegado." },
+        { "text": "Revisar en mi propia aplicación que el dinero ingresó", "correct": true, "feedback": "Correcto. Solo tus movimientos lo confirman." },
+        { "text": "Pedir otra captura más clara", "correct": false, "feedback": "Otra imagen tampoco prueba el ingreso." }
+      ], "tip": "Activa las notificaciones de tu billetera." },
+    { "id": "premio", "title": "El supuesto premio", "icon": "gift", "from": "Mensaje en redes sociales",
+      "text": "¡Felicidades! Ganaste un televisor en nuestro sorteo. Envía tu DNI y S/ 25 de envío.",
+      "question": "No recuerdas haber participado. ¿Qué haces?",
+      "options": [
+        { "text": "Enviar el DNI para no perder el premio", "correct": false, "feedback": "Tus documentos pueden usarse para suplantarte." },
+        { "text": "No responder y guardar la evidencia", "correct": true, "feedback": "Muy bien. Si no participaste, no hay premio que perder." },
+        { "text": "Pagar solo el envío, sin dar el DNI", "correct": false, "feedback": "El pago de 'envío' es el objetivo del engaño." }
+      ], "tip": "Nadie gana sorteos en los que no participó." },
+    { "id": "notificacion_judicial", "title": "La notificación judicial", "icon": "scale", "from": "notificaciones@juzgado-virtual.example",
+      "text": "Tiene una citación pendiente. Abra el archivo adjunto CITACION.zip antes de 24 horas o habrá consecuencias legales.",
+      "question": "¿Qué es lo más seguro?",
+      "options": [
+        { "text": "Abrir el archivo para saber de qué se trata", "correct": false, "feedback": "Ese archivo puede instalar programas dañinos." },
+        { "text": "No abrirlo y consultar en la institución por un canal que tú busques", "correct": true, "feedback": "Correcto. Las consecuencias legales se confirman en la institución, no en un adjunto." },
+        { "text": "Reenviarlo a la familia para que lo abran", "correct": false, "feedback": "Así el riesgo llega a más personas." }
+      ], "tip": "El miedo y el plazo corto van juntos en muchos engaños." },
+    { "id": "codigo_whatsapp", "title": "El código de WhatsApp", "icon": "message-square-lock", "from": "Un contacto conocido",
+      "text": "Oye, te envié un código de 6 dígitos por error. ¿Me lo pasas porfa?",
+      "question": "Es un contacto tuyo. ¿Qué haces?",
+      "options": [
+        { "text": "Pasárselo, lo conozco", "correct": false, "feedback": "Su cuenta puede estar robada. Con ese código se quedan con la tuya." },
+        { "text": "No pasarlo y llamar a esa persona", "correct": true, "feedback": "Así se corta la cadena de robos." },
+        { "text": "Pasar solo la mitad", "correct": false, "feedback": "Nunca compartas códigos, ni en partes." }
+      ], "tip": "Activa la verificación en dos pasos de WhatsApp." },
+    { "id": "inversion", "title": "La oferta de inversión", "icon": "trending-up", "from": "Grupo de mensajería",
+      "text": "Invierte S/ 500 en cripto con ganancia garantizada del 30% semanal. Cupos limitados.",
+      "question": "¿Qué frase debe alertarte?",
+      "options": [
+        { "text": "«Ganancia garantizada»", "correct": true, "feedback": "Correcto. Ninguna inversión real puede garantizar eso." },
+        { "text": "«Cripto»", "correct": false, "feedback": "La palabra sola no indica fraude; la promesa imposible sí." },
+        { "text": "Ninguna si otros muestran ganancias", "correct": false, "feedback": "Las capturas de ganancias se fabrican fácilmente." }
+      ], "tip": "Consulta si la empresa está autorizada por el regulador." },
+    { "id": "bloqueo_cuenta", "title": "El aviso de cuenta bloqueada", "icon": "lock", "from": "SMS",
+      "text": "Su cuenta fue bloqueada. Actualice su clave en este enlace: banco-seguro.example/ingresar",
+      "question": "¿Cómo compruebas si es verdad?",
+      "options": [
+        { "text": "Abriendo yo la aplicación de mi banco", "correct": true, "feedback": "Exacto: sin usar el enlace del mensaje." },
+        { "text": "Entrando al enlace a mirar", "correct": false, "feedback": "La página puede ser una copia que roba la clave." },
+        { "text": "Respondiendo el SMS", "correct": false, "feedback": "Responder no verifica nada." }
+      ], "tip": "Guarda el número oficial de tu banco en tus contactos." },
+    { "id": "compra_redes", "title": "La oferta en redes", "icon": "shopping-bag", "from": "Tienda en redes sociales",
+      "text": "Zapatillas al 85% de descuento. Separa con S/ 60 por transferencia, solo hoy.",
+      "question": "¿Qué conviene antes de pagar?",
+      "options": [
+        { "text": "Pagar ya, se acaba", "correct": false, "feedback": "La oferta que se acaba busca que no investigues." },
+        { "text": "Verificar al vendedor y usar un pago con protección", "correct": true, "feedback": "Bien. Si es serio, no le molestará." },
+        { "text": "Confiar porque tiene muchos seguidores", "correct": false, "feedback": "Los seguidores se pueden comprar." }
+      ], "tip": "Busca opiniones fuera del perfil del vendedor." },
+    { "id": "soporte_tecnico", "title": "El falso soporte técnico", "icon": "monitor-smartphone", "from": "Llamada inesperada",
+      "text": "Somos soporte técnico. Su equipo tiene un virus. Instale AnyDesk para que lo limpiemos.",
+      "question": "¿Qué haces?",
+      "options": [
+        { "text": "Colgar y no instalar nada", "correct": true, "feedback": "Correcto. Nadie serio te llama sin que lo pidas para controlar tu equipo." },
+        { "text": "Instalarlo, suena técnico", "correct": false, "feedback": "Con ese programa pueden ver tus claves." },
+        { "text": "Dejar que solo miren la pantalla", "correct": false, "feedback": "Mirar la pantalla ya les muestra tus datos." }
+      ], "tip": "Si necesitas ayuda, búscala tú." },
+    { "id": "codigo_legitimo", "title": "Un código que sí pediste", "icon": "shield-check", "from": "SMS",
+      "text": "Tu código de acceso es 481516. No lo compartas con nadie. Si no lo solicitaste, ignora este mensaje.",
+      "question": "Acabas de intentar entrar a tu cuenta. ¿Qué significa este SMS?",
+      "options": [
+        { "text": "Es una estafa porque trae un código", "correct": false, "feedback": "No todo mensaje con código es fraude. Este no te pide que lo compartas." },
+        { "text": "Es el código que pedí; lo escribo solo en la aplicación", "correct": true, "feedback": "Exacto. Úsalo tú, en la aplicación oficial, y no lo compartas." },
+        { "text": "Debo reenviarlo para confirmar", "correct": false, "feedback": "Un código nunca se reenvía." }
+      ], "tip": "Si llega un código que no pediste, no lo compartas y revisa tu cuenta." },
+    { "id": "mensaje_legitimo_urgente", "title": "Urgente, pero normal", "icon": "clock", "from": "Grupo del colegio",
+      "text": "Urgente: mañana las clases empiezan a las 9, no a las 8. Por favor avisen a los demás.",
+      "question": "¿Es una estafa?",
+      "options": [
+        { "text": "Sí, porque dice urgente", "correct": false, "feedback": "La palabra urgente sola no indica fraude." },
+        { "text": "No pide dinero, datos ni enlaces; basta confirmarlo si hay dudas", "correct": true, "feedback": "Bien observado. Importa qué te piden hacer." },
+        { "text": "Sí, todos los reenvíos son estafas", "correct": false, "feedback": "Desconfiar de todo también excluye. Mira las señales." }
+      ], "tip": "Pregúntate: ¿qué quiere que haga este mensaje?" }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "message": [
+    { "label": "Un hijo pide dinero", "text": "Hola mamá, soy yo. Se me malogró el celular, este es mi nuevo número. Necesito que me yapees S/ 500 urgente, no puedo hablar ahora." },
+    { "label": "Código de WhatsApp", "text": "Hola, te envié un código por error. Envíame el código de 6 dígitos que te llegó por SMS, porfa." },
+    { "label": "Aviso normal", "text": "Urgente: la reunión de padres de hoy se adelanta a las 5 de la tarde. Por favor sean puntuales." }
+  ],
+  "email": [
+    { "label": "Transferencia desde España", "sender": "transferencias@bancodeespana-pagos.example", "display_name": "Banco de España", "subject": "Transferencia internacional a su favor", "body": "Estimado cliente, tiene una transferencia pendiente de 4.850 €. Para liberar los fondos debe abonar una comisión de gestión de 120 € hoy mismo." },
+    { "label": "Aviso sin peticiones", "sender": "avisos@bn.com.pe", "display_name": "Banco de la Nación", "subject": "Constancia de abono", "body": "Se registró un abono en su cuenta. Puede revisar el detalle en su aplicación habitual. Nunca le pediremos claves ni códigos." }
+  ],
+  "url": [
+    { "label": "Banco escondido en la dirección", "url": "https://viabcp.com.cuenta-segura.example/login", "context": "Su cuenta BCP fue bloqueada. Ingrese aquí para reactivarla." },
+    { "label": "Página oficial", "url": "https://www.sunat.gob.pe", "context": "" }
+  ],
+  "headers": [
+    { "label": "Correo autenticado pero falso", "headers_text": "From: \"BCP Alertas\" <alertas@bcp-clientes.example>\nReply-To: soporte@otro-dominio.test\nSubject: Confirme su clave\nAuthentication-Results: mx.correo.test; spf=pass; dkim=pass; dmarc=pass\nContent-Type: text/plain; charset=utf-8\n\nPara evitar el bloqueo de su cuenta, confirme su clave de internet ingresando a https://bcp-clientes.example/acceso" }
+  ]
+}

@@ -1,0 +1,14 @@
+# Despliegue de AWS Amplify Hosting conectado a GitHub.
+# Define en Amplify la variable de entorno API_URL con la salida ApiUrl de sam deploy.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - python3 scripts/package_frontend.py --api "$API_URL"
+        - mkdir -p dist/site
+        - python3 -m zipfile -e dist/pausasegura-frontend.zip dist/site
+  artifacts:
+    baseDirectory: dist/site
+    files:
+      - "**/*"
