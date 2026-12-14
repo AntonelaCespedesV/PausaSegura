@@ -1,12 +1,13 @@
 // Solo guarda archivos estáticos de la aplicación y las guías generales.
 // Nunca guarda mensajes, correos, imágenes ni respuestas de la API.
-const CACHE = "pausasegura-v3";
+const CACHE = "pausasegura-v4";
 const ASSETS = [
   "./", "index.html", "manifest.json",
   "assets/css/app.css", "assets/vendor/bootstrap.min.css", "assets/vendor/lucide.min.js",
   "assets/vendor/fonts/nunito-sans-latin-400-normal.woff2", "assets/vendor/fonts/nunito-sans-latin-600-normal.woff2",
   "assets/vendor/fonts/nunito-sans-latin-700-normal.woff2", "assets/vendor/fonts/nunito-sans-latin-800-normal.woff2",
   "assets/icons/logo.svg", "assets/icons/icon-192.png",
+  "assets/illustrations/analizando.svg", "assets/illustrations/aprender.svg", "assets/illustrations/billetera.svg", "assets/illustrations/candado.svg", "assets/illustrations/captura.svg", "assets/illustrations/caso_banco.svg", "assets/illustrations/caso_compra.svg", "assets/illustrations/caso_empleo.svg", "assets/illustrations/caso_familiar.svg", "assets/illustrations/caso_internacional.svg", "assets/illustrations/caso_premio.svg", "assets/illustrations/celular.svg", "assets/illustrations/compra.svg", "assets/illustrations/confianza.svg", "assets/illustrations/correo.svg", "assets/illustrations/emergencia.svg", "assets/illustrations/enlace.svg", "assets/illustrations/error.svg", "assets/illustrations/evidencias.svg", "assets/illustrations/hero.svg", "assets/illustrations/listo.svg", "assets/illustrations/mensaje.svg", "assets/illustrations/pausa.svg", "assets/illustrations/reporte.svg", "assets/illustrations/vacio.svg",
   "assets/js/app.js", "assets/js/api.js", "assets/js/config.js", "assets/js/privacy.js", "assets/js/store.js", "assets/js/ui.js",
   "assets/js/views/home.js", "assets/js/views/analyze.js", "assets/js/views/result.js", "assets/js/views/plan.js",
   "assets/js/views/learn.js", "assets/js/views/protection.js", "assets/js/views/settings.js",

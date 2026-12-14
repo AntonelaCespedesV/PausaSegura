@@ -1,7 +1,7 @@
 import { api, staticJson } from "../api.js";
 import { maskSensitive } from "../privacy.js";
 import { prefs, state } from "../store.js";
-import { backLink, button, confirmDialog, errorBox, h, icon, loading, note, optionLink } from "../ui.js";
+import { backLink, button, confirmDialog, errorBox, h, icon, illo, note, openSheet, optionLink, pageHead, scanner, stepper, toast } from "../ui.js";
 
 let examplesCache = null;
 async function examples(kind) {
@@ -17,7 +17,7 @@ function exampleChips(kind, fill) {
   const box = h("div", { class: "chips" });
   examples(kind).then((list) => {
     if (list.length) box.append(h("span", { class: "small-note w-100" }, "Prueba con un ejemplo ficticio:"),
-      ...list.map((item) => h("button", { type: "button", class: "chip", onclick: () => fill(item) }, item.label)));
+      ...list.map((item) => h("button", { type: "button", class: "chip", onclick: () => fill(item) }, icon("flask-conical"), item.label)));
   });
   return box;
 }
@@ -29,6 +29,28 @@ function field(label, { textarea = false, hint, ...props } = {}) {
   const wrap = h("div", {}, h("label", { class: "label", for: id }, label, hint && h("span", { class: "hint" }, hint)), input);
   return { wrap, input };
 }
+
+function pasteButton(input) {
+  return button("Pegar", {
+    iconName: "clipboard-paste", kind: "small soft", onclick: async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text.trim()) return toast("No hay texto copiado todavía");
+        input.value = input.maxLength > 0 ? text.slice(0, input.maxLength) : text;
+        input.focus();
+      } catch {
+        input.focus();
+        toast("Mantén presionado el cuadro y elige «Pegar»");
+      }
+    },
+  });
+}
+
+const CHECKS = {
+  "/api/analyze/message": ["Revisando tu mensaje", [["message-circle", "Contenido"], ["triangle-alert", "Señales"], ["route", "Recomendaciones"]]],
+  "/api/analyze/email": ["Revisando tu correo", [["at-sign", "Remitente"], ["triangle-alert", "Señales"], ["route", "Recomendaciones"]]],
+  "/api/analyze/url": ["Revisando el enlace", [["globe", "Dominio"], ["triangle-alert", "Señales"], ["shield-check", "Sin abrirlo"]]],
+};
 
 /** Revisa datos sensibles, envía y muestra el resultado. */
 async function submit(status, submitButton, path, body, textKeys) {
@@ -42,21 +64,30 @@ async function submit(status, submitButton, path, body, textKeys) {
   }
   if (found.size) {
     const ok = await confirmDialog({
-      title: "Ocultamos datos sensibles",
+      title: "Ocultamos datos sensibles", iconName: "eye-off",
       content: h("div", {}, h("p", {}, `Detectamos: ${[...found].join(", ")}. No se enviarán.`),
         h("p", { class: "small-note" }, "Revisa que no quede otro dato personal: la detección automática no es perfecta.")),
       accept: "Revisar sin esos datos",
     });
     if (!ok) return;
   }
+  const form = submitButton.closest("form");
+  const steps = document.querySelector("#main .stepper");
   const run = async () => {
     submitButton.disabled = true;
-    status.replaceChildren(loading("Revisando señales y comprobando lo que se puede…"));
+    form.hidden = true;
+    let current = document.querySelector("#main .stepper");
+    current?.replaceWith(stepper(2));
+    status.replaceChildren(scanner(...CHECKS[path]));
+    status.scrollIntoView({ block: "center" });
     try {
       state.result = await api(path, { ...safe, country: prefs().country });
       state.context = null;
-      location.hash = "#/resultado";
+      if (status.isConnected) location.hash = "#/resultado";
     } catch (error) {
+      form.hidden = false;
+      current = document.querySelector("#main .stepper");
+      if (steps) current?.replaceWith(stepper(1));
       status.replaceChildren(errorBox(error, run));
     } finally {
       submitButton.disabled = false;
@@ -74,23 +105,28 @@ function invalid(status, message, input) {
   input?.focus();
 }
 
+const submitButtonFor = (label) => button(label, { type: "submit", kind: "primary block big", iconName: "scan-search" });
+
 // ---------------- Mensaje ----------------
 export function messageView(root) {
   const status = h("div");
   const text = field("Pega aquí el mensaje", { textarea: true, maxLength: 8000, placeholder: "Ejemplo: Hola, soy yo, este es mi nuevo número…" });
   text.input.value = state.draftText;
   state.draftText = "";
-  const send = button("Revisar mensaje", { type: "submit", kind: "primary block", iconName: "scan-search" });
+  const send = submitButtonFor("Revisar mensaje");
   root.append(
     backLink("#/analizar"),
-    h("h1", {}, "Revisar un mensaje"),
-    h("p", { class: "muted" }, "Sirve para WhatsApp, SMS, redes sociales y ventas en línea."),
-    exampleChips("message", (item) => { text.input.value = item.text; text.input.focus(); }),
+    pageHead("Revisar un mensaje", "WhatsApp, SMS, redes o ventas.", "mensaje"),
+    stepper(1),
     form(() => {
       const value = text.input.value.trim();
       if (value.length < 3) return invalid(status, "Pega o escribe el mensaje que quieres revisar.", text.input);
       submit(status, send, "/api/analyze/message", { text: value }, ["text"]);
-    }, text.wrap, send),
+    }, h("div", { class: "composer" },
+      text.wrap,
+      h("div", { class: "composer-tools" }, pasteButton(text.input)),
+      exampleChips("message", (item) => { text.input.value = item.text; text.input.focus(); }),
+      send)),
     status,
   );
 }
@@ -99,37 +135,64 @@ export function messageView(root) {
 export function linkView(root) {
   const status = h("div");
   const url = field("Pega el enlace", { type: "text", inputMode: "url", maxLength: 2000, placeholder: "https://…", spellcheck: false });
-  const context = field("¿Qué decía el mensaje que lo traía?", { textarea: true, maxLength: 4000, hint: "Opcional. Nos ayuda a comparar." });
-  const send = button("Revisar enlace", { type: "submit", kind: "primary block", iconName: "scan-search" });
+  const context = field("¿Qué decía el mensaje que lo traía?", { textarea: true, maxLength: 4000 });
+  const extra = h("details", {}, h("summary", {}, icon("message-square-plus"), "Añadir el mensaje que lo traía (opcional)"), context.wrap);
+  const send = submitButtonFor("Revisar enlace");
   root.append(
     backLink("#/analizar"),
-    h("h1", {}, "Revisar un enlace"),
-    note("shield-check", "No abriremos el enlace. Solo estudiamos cómo está escrito y consultamos si el dominio existe."),
-    exampleChips("url", (item) => { url.input.value = item.url; context.input.value = item.context || ""; }),
+    pageHead("Revisar un enlace", "No lo abriremos.", "enlace"),
+    stepper(1),
     form(() => {
       const value = url.input.value.trim();
       if (!value) return invalid(status, "Pega el enlace que quieres revisar.", url.input);
       submit(status, send, "/api/analyze/url", { url: value, context: context.input.value.trim() }, ["context"]);
-    }, url.wrap, context.wrap, send),
+    }, h("div", { class: "composer" },
+      url.wrap,
+      h("div", { class: "composer-tools" }, pasteButton(url.input)),
+      extra,
+      exampleChips("url", (item) => { url.input.value = item.url; context.input.value = item.context || ""; extra.open = Boolean(item.context); }),
+      send)),
     status,
   );
 }
 
 // ---------------- Correo ----------------
-function simpleEmail(panel, prefill = {}) {
+function howToSender() {
+  openSheet({
+    title: "¿Dónde encuentro el remitente?", iconName: "at-sign", tone: "tone-blue",
+    content: h("div", {},
+      h("div", { class: "mail-demo" }, h("span", { class: "avatar", "aria-hidden": "true" }, "B"),
+        h("div", {}, h("strong", {}, "Banco Ejemplo"), h("br"), h("span", { class: "address" }, "avisos@banco-ejemplo.example"))),
+      h("p", {}, "El nombre lo elige quien envía. Lo importante es la dirección resaltada."),
+      h("ol", {},
+        h("li", {}, "Abre el correo."),
+        h("li", {}, "Toca el nombre de quien lo envía (o la flecha junto a «para mí»)."),
+        h("li", {}, "Copia la dirección completa, con la @."))),
+    actions: [["Entendido", null, "primary"]],
+  });
+}
+
+function simpleEmail(panel) {
   const status = h("div");
-  const sender = field("Dirección de quien lo envía", { type: "email", maxLength: 254, placeholder: "nombre@empresa.com", hint: "La que aparece junto al nombre. Si no la ves, tócalo en tu aplicación de correo.", value: prefill.sender || "" });
-  const name = field("Nombre que aparece", { type: "text", maxLength: 150, hint: "Opcional", value: prefill.display_name || "" });
-  const subject = field("Asunto", { type: "text", maxLength: 300, hint: "Opcional", value: prefill.subject || "" });
+  const sender = field("Dirección de quien lo envía", { type: "email", maxLength: 254, placeholder: "nombre@empresa.com" });
+  const name = field("Nombre que aparece", { type: "text", maxLength: 150 });
+  const subject = field("Asunto", { type: "text", maxLength: 300 });
   const body = field("Contenido del correo", { textarea: true, maxLength: 8000 });
-  body.input.value = prefill.body || "";
-  const send = button("Revisar correo", { type: "submit", kind: "primary block", iconName: "scan-search" });
+  const more = h("details", {}, h("summary", {}, icon("list-plus"), "Añadir nombre y asunto (opcional)"), name.wrap, subject.wrap);
+  const send = submitButtonFor("Revisar correo");
   panel.append(
-    exampleChips("email", (item) => { sender.input.value = item.sender; name.input.value = item.display_name; subject.input.value = item.subject; body.input.value = item.body; }),
+    h("div", { class: "mail-demo" }, h("span", { class: "avatar", "aria-hidden": "true" }, "B"),
+      h("div", {}, h("strong", {}, "Banco Ejemplo"), h("br"), h("span", { class: "address" }, "avisos@banco-ejemplo.example"))),
+    button("¿Dónde encuentro el remitente?", { iconName: "circle-help", kind: "small ghost", onclick: howToSender }),
     form(() => {
       if (body.input.value.trim().length < 3) return invalid(status, "Pega el contenido del correo.", body.input);
       submit(status, send, "/api/analyze/email", { mode: "simple", sender: sender.input.value.trim(), display_name: name.input.value.trim(), subject: subject.input.value.trim(), body: body.input.value.trim() }, ["subject", "body"]);
-    }, sender.wrap, name.wrap, subject.wrap, body.wrap, send),
+    }, h("div", { class: "composer" },
+      sender.wrap, body.wrap,
+      h("div", { class: "composer-tools" }, pasteButton(body.input)),
+      more,
+      exampleChips("email", (item) => { sender.input.value = item.sender; name.input.value = item.display_name; subject.input.value = item.subject; body.input.value = item.body; more.open = true; }),
+      send)),
     status,
   );
 }
@@ -142,26 +205,28 @@ function toBase64(buffer) {
 }
 
 function howToHeaders() {
-  return h("details", { class: "card-x" },
-    h("summary", {}, icon("circle-help"), "¿Cómo consigo el archivo o los encabezados?"),
-    h("h3", {}, "Gmail (en computadora)"),
-    h("ol", {}, h("li", {}, "Abre el correo."), h("li", {}, "Junto a «Responder», toca los tres puntos y elige «Mostrar original»."), h("li", {}, "Pulsa «Copiar al portapapeles» y pégalo aquí.")),
-    h("h3", {}, "Outlook (web o nuevo)"),
-    h("ol", {}, h("li", {}, "Abre el correo y toca «Más acciones»."), h("li", {}, "Elige «Ver» y luego «Detalles del mensaje»."), h("li", {}, "Copia el texto y pégalo aquí.")),
-    h("h3", {}, "Outlook clásico"),
-    h("ol", {}, h("li", {}, "Abre el correo en su propia ventana."), h("li", {}, "Ve a «Archivo» y «Propiedades»."), h("li", {}, "Copia la caja «Encabezados de Internet».")),
-    h("p", { class: "small-note" }, "En otros proveedores busca «ver original», «ver código fuente» o «encabezados»."));
+  openSheet({
+    title: "¿Cómo consigo el archivo?", iconName: "file-code", tone: "tone-blue",
+    content: h("div", {},
+      h("h3", {}, "Gmail (en computadora)"),
+      h("ol", {}, h("li", {}, "Abre el correo."), h("li", {}, "Junto a «Responder», toca los tres puntos y elige «Mostrar original»."), h("li", {}, "Pulsa «Copiar al portapapeles» y pégalo aquí.")),
+      h("h3", {}, "Outlook (web o nuevo)"),
+      h("ol", {}, h("li", {}, "Abre el correo y toca «Más acciones»."), h("li", {}, "Elige «Ver» y luego «Detalles del mensaje»."), h("li", {}, "Copia el texto y pégalo aquí.")),
+      h("h3", {}, "Outlook clásico"),
+      h("ol", {}, h("li", {}, "Abre el correo en su propia ventana."), h("li", {}, "Ve a «Archivo» y «Propiedades»."), h("li", {}, "Copia la caja «Encabezados de Internet».")),
+      h("p", { class: "small-note" }, "En otros proveedores busca «ver original», «ver código fuente» o «encabezados».")),
+    actions: [["Entendido", null, "primary"]],
+  });
 }
 
 function technicalEmail(panel) {
   const status = h("div");
   const file = field("Archivo .eml de prueba", { type: "file", accept: ".eml,message/rfc822,text/plain" });
   const headers = field("…o pega aquí los encabezados", { textarea: true, maxLength: 200000, spellcheck: false });
-  const send = button("Revisar archivo", { type: "submit", kind: "primary block", iconName: "scan-search" });
+  const send = submitButtonFor("Revisar archivo");
   panel.append(
-    note("info", "Leemos el archivo como texto. No abrimos adjuntos, no seguimos enlaces ni cargamos imágenes. Usa un correo de prueba.", "info"),
-    howToHeaders(),
-    exampleChips("headers", (item) => { headers.input.value = item.headers_text; }),
+    note("info", "Lo leemos como texto: no abrimos adjuntos, enlaces ni imágenes.", "info"),
+    button("¿Cómo consigo el archivo?", { iconName: "circle-help", kind: "small ghost", onclick: howToHeaders }),
     form(async () => {
       const chosen = file.input.files[0];
       const body = { mode: "file" };
@@ -174,7 +239,9 @@ function technicalEmail(panel) {
         return invalid(status, "Elige un archivo .eml o pega los encabezados.", headers.input);
       }
       submit(status, send, "/api/analyze/email", body, []);
-    }, file.wrap, headers.wrap, send),
+    }, h("div", { class: "composer" }, file.wrap, headers.wrap,
+      exampleChips("headers", (item) => { headers.input.value = item.headers_text; }),
+      send)),
     status,
   );
 }
@@ -182,12 +249,12 @@ function technicalEmail(panel) {
 export function emailView(root) {
   const panel = h("div");
   const modes = [
-    ["Escribir los datos", "keyboard", () => simpleEmail(panel)],
-    ["Usar una captura", "image", () => imageTool(panel, "email")],
-    ["Archivo original", "file-text", () => technicalEmail(panel)],
+    ["Escribir datos", "keyboard", () => simpleEmail(panel)],
+    ["Subir captura", "image", () => imageTool(panel, "email")],
+    ["Avanzado", "file-code", () => technicalEmail(panel)],
   ];
   const tabs = modes.map(([label, iconName, open], index) => {
-    const tab = button(label, { iconName, kind: "small", "aria-pressed": index === 0 ? "true" : "false" });
+    const tab = h("button", { type: "button", "aria-pressed": index === 0 ? "true" : "false" }, icon(iconName), h("span", {}, label));
     tab.addEventListener("click", () => {
       tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
       panel.replaceChildren();
@@ -195,7 +262,8 @@ export function emailView(root) {
     });
     return tab;
   });
-  root.append(backLink("#/analizar"), h("h1", {}, "Revisar un correo electrónico"), h("p", { class: "muted" }, "Elige cómo quieres compartirlo."), h("div", { class: "tabs", role: "group", "aria-label": "Forma de revisar" }, tabs), panel);
+  root.append(backLink("#/analizar"), pageHead("Revisar un correo", "Miramos quién lo envía y qué pide.", "correo"), stepper(1),
+    h("div", { class: "segmented", role: "group", "aria-label": "Forma de revisar" }, tabs), panel);
   simpleEmail(panel);
 }
 
@@ -203,27 +271,45 @@ export function emailView(root) {
 function imageTool(panel, purpose) {
   const status = h("div");
   const stage = h("div");
-  const file = field("Elige la captura", { type: "file", accept: "image/png,image/jpeg", hint: "PNG o JPG ficticia. La imagen no se guarda." });
-  panel.append(file.wrap, stage, status);
+  const picker = h("input", { type: "file", accept: "image/png,image/jpeg", hidden: true, "aria-label": "Elegir imagen" });
+  const camera = h("input", { type: "file", accept: "image/png,image/jpeg", hidden: true, "aria-label": "Tomar foto" });
+  camera.setAttribute("capture", "environment");
 
-  file.input.addEventListener("change", async () => {
+  const load = async (chosen) => {
     status.replaceChildren();
     stage.replaceChildren();
-    const chosen = file.input.files[0];
+    panel.append(status);
     if (!chosen) return;
     const head = new Uint8Array(await chosen.slice(0, 4).arrayBuffer());
     const isPng = head[0] === 0x89 && head[1] === 0x50;
     const isJpeg = head[0] === 0xff && head[1] === 0xd8;
-    if (!isPng && !isJpeg) return invalid(status, "Ese archivo no es una imagen PNG o JPG.", file.input);
-    if (chosen.size > 12 * 1024 * 1024) return invalid(status, "La imagen es demasiado grande.", file.input);
+    if (!isPng && !isJpeg) return invalid(status, "Ese archivo no es una imagen PNG o JPG.");
+    if (chosen.size > 12 * 1024 * 1024) return invalid(status, "La imagen es demasiado grande.");
     let bitmap;
     try {
       bitmap = await createImageBitmap(chosen);
     } catch {
-      return invalid(status, "No pudimos abrir la imagen. Prueba con otra captura.", file.input);
+      return invalid(status, "No pudimos abrir la imagen. Prueba con otra captura.");
     }
     editor(stage, status, bitmap, purpose);
-  });
+    stage.scrollIntoView({ block: "start" });
+  };
+  picker.addEventListener("change", () => load(picker.files[0]));
+  camera.addEventListener("change", () => load(camera.files[0]));
+
+  const zone = h("div", { class: "dropzone" },
+    illo(purpose === "proof" ? "billetera" : "captura"),
+    h("strong", {}, purpose === "proof" ? "Sube el comprobante" : "Sube tu captura"),
+    h("span", { class: "small-note" }, "Arrástrala aquí o elígela. PNG o JPG ficticia; no se guarda."),
+    h("div", { class: "actions" },
+      button("Elegir imagen", { iconName: "image-up", kind: "primary", onclick: () => picker.click() }),
+      button("Tomar foto", { iconName: "camera", kind: "only-narrow", onclick: () => camera.click() })),
+    picker, camera);
+  zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("over"));
+  zone.addEventListener("drop", (e) => { e.preventDefault(); zone.classList.remove("over"); load(e.dataTransfer.files[0]); });
+
+  panel.append(zone, stage, status);
 }
 
 function editor(stage, status, bitmap, purpose) {
@@ -288,12 +374,14 @@ function editor(stage, status, bitmap, purpose) {
   hideButton.addEventListener("click", () => setMode("hide"));
   cropButton.addEventListener("click", () => setMode("crop"));
   const undo = button("Deshacer", { iconName: "undo-2", kind: "small", onclick: () => { current = history.pop() || base; draw(); } });
-  const read = button("Leer el texto", { iconName: "text-search", kind: "primary block" });
+  const read = button("Leer el texto", { iconName: "text-search", kind: "primary block big" });
   const after = h("div");
+  const frame = h("div", { class: "canvas-wrap" }, canvas);
 
   const extract = async () => {
     read.disabled = true;
-    status.replaceChildren(loading("Leyendo el texto de la imagen…"));
+    frame.classList.add("scanning");
+    status.replaceChildren(h("div", { class: "surface loading", role: "status" }, h("span", { class: "spinner", "aria-hidden": "true" }), "Leyendo el texto de la imagen…"));
     // Exportar desde el lienzo elimina los metadatos (ubicación, dispositivo).
     let quality = 0.92;
     let data = current.toDataURL("image/jpeg", quality);
@@ -307,15 +395,17 @@ function editor(stage, status, bitmap, purpose) {
       review(after, null, purpose);
     } finally {
       read.disabled = false;
+      frame.classList.remove("scanning");
     }
   };
   read.addEventListener("click", extract);
 
   stage.append(
-    note("eye-off", "Antes de enviar, arrastra el dedo sobre lo que quieras tapar: claves, números de cuenta o nombres.", "info"),
+    note("eye-off", "Arrastra el dedo sobre lo que quieras tapar: claves, cuentas o nombres.", "info"),
     h("div", { class: "actions" }, hideButton, cropButton, undo),
-    h("div", { class: "canvas-wrap" }, canvas),
+    frame,
     h("div", { class: "actions" }, read),
+    status,
     after,
   );
   draw();
@@ -331,7 +421,7 @@ function review(container, result, purpose) {
   if (purpose === "proof") {
     container.append(note("triangle-alert", h("p", {}, h("strong", {}, "Una captura de pantalla no demuestra que el dinero haya ingresado a tu cuenta.")), "warn"));
     if (fields) {
-      container.append(h("div", { class: "card-x" }, h("h3", {}, "Datos visibles en la imagen"),
+      container.append(h("div", { class: "surface" }, h("h3", {}, "Datos visibles en la imagen"),
         h("dl", { class: "kv" },
           h("dt", {}, "Monto"), h("dd", {}, fields.amounts.join(", ") || "No se distingue"),
           h("dt", {}, "Fecha"), h("dd", {}, fields.dates.join(", ") || "No se distingue"),
@@ -343,29 +433,40 @@ function review(container, result, purpose) {
   const sender = purpose === "email" ? field("Dirección de quien lo envía", { type: "email", maxLength: 254, value: fields?.sender_address || "", hint: fields?.sender_address ? "La leímos en la imagen. Revísala letra por letra." : "La captura no la muestra completa. Si puedes verla en tu correo, escríbela." }) : null;
   const text = field(result ? "Revisa y corrige el texto" : "Escribe el texto a mano", { textarea: true, maxLength: 8000 });
   text.input.value = result?.text || "";
-  const send = button("Revisar", { type: "submit", kind: "primary block", iconName: "scan-search" });
+  const send = submitButtonFor("Revisar");
   container.append(form(() => {
     const value = text.input.value.trim();
     if (value.length < 3) return invalid(status, "Falta el texto para revisar.", text.input);
     if (purpose === "email") submit(status, send, "/api/analyze/email", { mode: "simple", sender: sender.input.value.trim(), body: value }, ["body"]);
     else submit(status, send, "/api/analyze/message", { text: value }, ["text"]);
-  }, sender?.wrap, text.wrap, send), status);
+  }, h("div", { class: "composer" }, sender?.wrap, text.wrap, send)), status);
   text.input.scrollIntoView({ block: "nearest" });
 }
 
 export function imageView(root) {
   const panel = h("div");
-  root.append(backLink("#/analizar"), h("h1", {}, "Revisar una captura"), h("p", { class: "muted" }, "Leeremos el texto, lo corriges si hace falta y lo revisamos."), panel);
+  root.append(backLink("#/analizar"), pageHead("Revisar una captura", "Leemos el texto y tú lo corriges."), stepper(1), panel);
   imageTool(panel, "message");
 }
 
 // ---------------- Compras y pagos ----------------
 function checklist(title, items) {
-  return h("div", { class: "card-x" }, h("h3", {}, title), items.map((item) => h("label", { class: "check" }, h("input", { type: "checkbox" }), h("span", {}, item))));
+  return h("div", { class: "surface" }, h("h3", {}, title), items.map((item) => h("label", { class: "check" }, h("input", { type: "checkbox" }), h("span", {}, item))));
 }
 
 export function purchaseView(root) {
   const panel = h("div");
+  const tiles = [
+    ["buyer", "compra", "tone-red", "Voy a comprar", "Tiendas y ofertas"],
+    ["seller", "billetera", "tone-mint", "Vendo", "Me enviaron un comprobante"],
+  ].map(([kind, art, tone, title, text]) => {
+    const tile = h("button", { type: "button", class: `tile ${tone}`, "aria-pressed": "false" }, illo(art), h("strong", {}, title), h("small", {}, text));
+    tile.addEventListener("click", () => {
+      tiles.forEach((t) => t.setAttribute("aria-pressed", String(t === tile)));
+      open(kind);
+    });
+    return tile;
+  });
   const open = (kind) => {
     panel.replaceChildren();
     if (kind === "buyer") {
@@ -379,21 +480,17 @@ export function purchaseView(root) {
           "Guardaré el comprobante y la conversación.",
         ]),
         note("info", "Completar la lista reduce riesgos, pero no garantiza que una tienda sea legítima.", "info"),
-        h("ul", { class: "options" },
+        h("ul", { class: "options two" },
           optionLink({ href: "#/analizar/mensaje", iconName: "message-circle", title: "Revisar el mensaje del vendedor" }),
           optionLink({ href: "#/analizar/enlace", iconName: "link", title: "Revisar el enlace de la tienda" })),
       );
     } else {
       panel.append(
-        h("h2", {}, "Recibí un comprobante"),
-        note("triangle-alert", h("p", {}, h("strong", {}, "Abre tu propia aplicación bancaria o billetera y busca el ingreso. "), "Entrega el producto solo si aparece."), "warn"),
+        note("triangle-alert", h("p", {}, h("strong", {}, "Abre tu propia app bancaria o billetera y busca el ingreso. "), "Entrega el producto solo si aparece."), "warn"),
       );
       imageTool(panel, "proof");
     }
+    panel.scrollIntoView({ block: "start" });
   };
-  root.append(backLink("#/analizar"), h("h1", {}, "Compras y pagos seguros"), h("p", { class: "muted" }, "¿En qué lado estás?"),
-    h("ul", { class: "options two" },
-      optionLink({ onclick: () => open("buyer"), iconName: "shopping-bag", title: "Voy a comprar", text: "Vendedores, tiendas y ofertas" }),
-      optionLink({ onclick: () => open("seller"), iconName: "store", title: "Vendo y me enviaron un comprobante", text: "Comerciantes y emprendedores" })),
-    panel);
+  root.append(backLink("#/analizar"), pageHead("Compras y pagos", "¿En qué lado estás?"), h("div", { class: "tiles" }, tiles), panel);
 }

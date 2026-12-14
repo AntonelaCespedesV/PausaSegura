@@ -10,23 +10,24 @@
 
 ## 0:00 – 0:30 · Problema
 
-"Antes de confiar, verifica. Si algo sucede, te acompañamos." Una persona mayor recibe un mensaje urgente: no sabe si es real ni qué hacer. Muestra el inicio: una sola pregunta y botones grandes.
+"Antes de confiar, verifica. Si algo sucede, te acompañamos." Una persona mayor recibe un mensaje urgente: no sabe si es real ni qué hacer. Muestra el inicio: «Analizar ahora», cinco tarjetas ilustradas y la ayuda de emergencia.
 
 ## 0:30 – 1:45 · Escenario 1: transferencia desde España
 
 *Analizar > correo > ejemplo "Transferencia desde España" > Revisar correo.*
 
-- "Alto riesgo" y las señales resaltadas en el mensaje.
-- Tarjeta del remitente: dominio real, comparación con el oficial y consulta DNS. **No se abrió nada.**
-- Comprobado frente a sospechas.
-- Responde una o dos preguntas y pulsa *Continuar con mi ruta de protección*.
+- "Alto riesgo" y las tarjetas de señales: abre una con *Ver detalles*.
+- En *Lo que revisamos*, toca una frase resaltada.
+- *Verificación del remitente*: comparación con dominios conocidos, consulta DNS y *Ver detalles técnicos*. **No se abrió nada.**
+- Abre *Lo que sabemos y lo que no*: comprobado frente a sospechas.
+- Responde las preguntas y pulsa *Comenzar mi ruta de protección*.
 
 ## 1:45 – 2:45 · Escenario 2: "Mamá, este es mi nuevo número"
 
 *Analizar > mensaje > "Un hijo pide dinero" > Revisar mensaje.*
 
 - Presión emocional, urgencia y "no puedo hablar": explicación de la IA (Bedrock).
-- Pulsa **Escuchar explicación** (Polly).
+- Pulsa **Escuchar** en la tarjeta del resultado (Polly).
 - Ruta: llamar al número de siempre.
 
 ## 2:45 – 4:00 · Escenario 3: "Ya compartí mi clave"
@@ -34,7 +35,7 @@
 *Creo que ya me estafaron > "Compartí mi contraseña".*
 
 - Pregunta sencilla, ruta personalizada, elige el BCP: aparece su canal oficial.
-- Marca un paso y muestra el progreso.
+- *Consultar canal oficial*, luego *Ya realicé este paso*: avanza la barra de progreso.
 - *Mi protección > Preparar un reporte*: borrador editable; no se envía nada solo.
 
 ## 4:00 – 4:40 · AWS (35 % de la nota)

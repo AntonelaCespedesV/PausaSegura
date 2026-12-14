@@ -1,5 +1,5 @@
 import { applyPrefs } from "./store.js";
-import { h, icon, stopSpeaking } from "./ui.js";
+import { errorBox, h, icon, stopSpeaking } from "./ui.js";
 import { home, analyzeHub } from "./views/home.js";
 import { messageView, emailView, linkView, imageView, purchaseView } from "./views/analyze.js";
 import { resultView } from "./views/result.js";
@@ -10,13 +10,13 @@ import { settingsView, privacyView } from "./views/settings.js";
 
 const routes = [
   [/^$/, home, "inicio", "Inicio", true],
-  [/^analizar$/, analyzeHub, "analizar", "Analizar"],
+  [/^analizar$/, analyzeHub, "analizar", "Analizar", true],
   [/^analizar\/mensaje$/, messageView, "analizar", "Revisar un mensaje"],
   [/^analizar\/correo$/, emailView, "analizar", "Revisar un correo electrónico"],
   [/^analizar\/enlace$/, linkView, "analizar", "Revisar un enlace"],
   [/^analizar\/imagen$/, imageView, "analizar", "Revisar una captura"],
   [/^analizar\/compra$/, purchaseView, "analizar", "Compras y pagos"],
-  [/^resultado$/, resultView, "analizar", "Resultado"],
+  [/^resultado$/, resultView, "analizar", "Resultado", true],
   [/^emergencia$/, emergencyView, "", "Creo que ya me estafaron"],
   [/^ruta$/, planView, "proteccion", "Ruta de protección"],
   [/^aprender$/, learnView, "aprender", "Aprende a protegerte", true],
@@ -47,14 +47,14 @@ async function render() {
   });
   // Cada vista recibe un contenedor propio: si la persona navega antes de que
   // termine una carga, la vista anterior ya no puede pintar sobre la nueva.
-  const root = h("div");
+  const root = h("div", { class: "view" });
   main.replaceChildren(root);
   window.scrollTo(0, 0);
   try {
     await view(root, ...(path.match(regex) || []).slice(1));
   } catch (error) {
     console.error(error);
-    root.replaceChildren(h("div", { class: "note error", role: "alert" }, icon("circle-alert"), "No pudimos mostrar esta sección. Recarga la página."));
+    root.replaceChildren(errorBox({ message: "No pudimos mostrar esta sección. Recarga la página." }));
   }
   if (!first) {
     const heading = root.querySelector("h1");

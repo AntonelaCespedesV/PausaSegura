@@ -1,33 +1,49 @@
-import { h, icon, note, optionLink } from "../ui.js";
+import { button, h, icon, illo, pageHead, stepper } from "../ui.js";
 
-const CHOICES = [
-  { href: "#/analizar/mensaje", iconName: "message-circle", title: "Recibí un mensaje sospechoso", text: "WhatsApp, SMS o redes sociales" },
-  { href: "#/analizar/correo", iconName: "mail", title: "Recibí un correo electrónico", text: "Revisamos quién lo envía" },
-  { href: "#/analizar/enlace", iconName: "link", title: "Quiero revisar un enlace", text: "Sin abrirlo" },
-  { href: "#/analizar/imagen", iconName: "image", title: "Tengo una captura o imagen", text: "Leemos el texto contigo" },
-  { href: "#/analizar/compra", iconName: "shopping-bag", title: "Quiero verificar una compra o pago", text: "Para quien compra y quien vende" },
+export const FEATURES = [
+  { href: "#/analizar/mensaje", art: "mensaje", tone: "tone-mint", title: "Mensajes", text: "WhatsApp, SMS y redes", go: "Revisar" },
+  { href: "#/analizar/correo", art: "correo", tone: "tone-blue", title: "Correos electrónicos", text: "Quién lo envía", go: "Revisar" },
+  { href: "#/analizar/enlace", art: "enlace", tone: "tone-lav", title: "Enlaces", text: "Sin abrirlos", go: "Revisar" },
+  { href: "#/analizar/imagen", art: "captura", tone: "tone-amber", title: "Capturas e imágenes", text: "Leemos el texto", go: "Subir" },
+  { href: "#/analizar/compra", art: "compra", tone: "tone-red", title: "Compras y pagos", text: "Compras o vendes", go: "Verificar" },
 ];
+
+export function featureCard({ href, art, tone, title, text, go, goIcon = "arrow-right" }) {
+  return h("li", {}, h("a", { class: `feature ${tone}`, href },
+    illo(art), h("strong", {}, title), text && h("small", {}, text), h("span", { class: "go" }, go, icon(goIcon))));
+}
+
+export function featureGrid() {
+  return h("ul", { class: "features" }, FEATURES.map(featureCard));
+}
 
 export function home(root) {
   root.append(
-    h("p", { class: "eyebrow" }, "Tu tranquilidad comienza con una pausa."),
-    h("h1", {}, "¿Qué necesitas verificar hoy?"),
-    h("ul", { class: "options two" }, CHOICES.map(optionLink)),
-    h("ul", { class: "options two" },
-      optionLink({ href: "#/emergencia", iconName: "life-buoy", title: "Creo que ya me estafaron", text: "Te acompañaremos paso a paso para protegerte.", kind: "danger" }),
-      optionLink({ href: "#/aprender", iconName: "book-open", title: "Practicar con casos", text: "Retos cortos con situaciones ficticias" })),
-    note("lock", [
-      h("p", {}, h("strong", {}, "Nunca te pediremos tus contraseñas, códigos de seguridad ni acceso a tus cuentas bancarias.")),
-      h("p", {}, "Esta es una versión de demostración: usa solo datos ficticios o públicos. ", h("a", { href: "#/privacidad" }, "Cómo cuidamos lo que escribes")),
-    ]),
+    h("section", { class: "hero", "aria-labelledby": "hero-title" },
+      h("div", {},
+        h("h1", { id: "hero-title" }, "Tu tranquilidad comienza con una pausa."),
+        h("p", {}, "Verifica mensajes, correos y pagos antes de confiar."),
+        button("Analizar ahora", { href: "#/analizar", kind: "primary big", iconName: "scan-search" })),
+      illo("hero", "hero-art")),
+    h("h2", {}, "¿Qué necesitas revisar?"),
+    featureGrid(),
+    h("div", { class: "banners" },
+      h("section", { class: "banner tone-red" }, illo("emergencia"),
+        h("div", {}, h("h2", {}, "¿Crees que ya te estafaron?"), h("p", {}, "Te guiamos para protegerte."),
+          button("Necesito ayuda", { href: "#/emergencia", kind: "primary", iconName: "life-buoy" }))),
+      h("section", { class: "banner tone-lav" }, illo("aprender"),
+        h("div", {}, h("h2", {}, "Aprende a reconocer estafas"), h("p", {}, "Practica con situaciones cotidianas."),
+          button("Comenzar práctica", { href: "#/aprender", iconName: "graduation-cap" })))),
+    h("p", { class: "privacy-line" }, icon("lock"),
+      h("span", {}, h("strong", {}, "Nunca te pediremos claves, códigos ni acceso a tu banco. "), "Demostración: usa datos ficticios. ",
+        h("a", { href: "#/privacidad" }, "Cómo cuidamos lo que escribes"))),
   );
 }
 
 export function analyzeHub(root) {
   root.append(
-    h("h1", {}, "¿Qué quieres revisar?"),
-    h("p", { class: "muted" }, "Elige una opción. No necesitas crear una cuenta."),
-    h("ul", { class: "options" }, CHOICES.map(optionLink)),
-    h("p", { class: "small-note" }, icon("shield-check"), " Antes de confiar, verifica."),
+    pageHead("¿Qué quieres revisar?", "Elige una opción. No necesitas cuenta.", "analizando"),
+    stepper(1),
+    featureGrid(),
   );
 }

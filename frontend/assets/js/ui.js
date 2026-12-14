@@ -63,29 +63,87 @@ export function backLink(href = "#/", label = "Volver") {
 
 export function toast(message) {
   const area = document.getElementById("toast");
-  const item = h("div", { class: "toast-x" }, message);
+  const item = h("div", { class: "toast-x" }, icon("circle-check"), message);
   area.replaceChildren(item);
   setTimeout(() => item.remove(), 3500);
 }
 
+/** Ilustración decorativa: el texto que la acompaña ya dice lo mismo. */
+export function illo(name, className = "art") {
+  return h("div", { class: className, "aria-hidden": "true" }, h("img", { class: "illo", src: `assets/illustrations/${name}.svg`, alt: "", width: 200, height: 160 }));
+}
+
 export function loading(text) {
-  return h("div", { class: "card-x loading", role: "status" }, h("span", { class: "spinner", "aria-hidden": "true" }), text);
+  return h("div", { class: "surface loading", role: "status" }, h("span", { class: "spinner", "aria-hidden": "true" }), text);
+}
+
+/** Espera del análisis. No muestra porcentajes: el servidor no informa avance parcial. */
+export function scanner(title, checks) {
+  return h("div", { class: "surface scanner", role: "status" },
+    illo("analizando", "stage"),
+    h("h2", {}, title, h("span", { class: "dots", "aria-hidden": "true" }, h("span"), h("span"), h("span"))),
+    h("ul", { "aria-label": "Qué incluye la revisión" }, checks.map((c) => h("li", { class: "tag" }, icon(c[0]), c[1]))));
 }
 
 export function errorBox(error, retry) {
-  return h("div", { class: "note error", role: "alert" }, icon(error.kind === "offline" ? "wifi-off" : "circle-alert"),
-    h("div", {}, h("p", {}, error.message), retry && button("Reintentar", { onclick: retry, iconName: "rotate-ccw", kind: "small" })));
+  return h("div", { class: "surface state", role: "alert" }, illo("error"),
+    h("h3", {}, error.kind === "offline" ? "Estás sin conexión" : error.kind === "input" ? "Revisa lo que enviaste" : "No pudimos completar esta comprobación"),
+    h("p", {}, error.message),
+    retry && button("Reintentar", { onclick: retry, iconName: "rotate-ccw", kind: "primary" }));
 }
 
-export function confirmDialog({ title, content, accept = "Continuar", cancel = "Cancelar" }) {
+export function emptyState(illustration, title, text, ...actions) {
+  return h("div", { class: "surface state" }, illo(illustration), h("h2", { class: "mt-1" }, title), text && h("p", { class: "muted" }, text), h("div", { class: "actions justify-content-center" }, actions));
+}
+
+export function pageHead(title, text, illustration) {
+  return h("div", { class: "page-head" }, h("div", {}, h("h1", {}, title), text && h("p", {}, text)), illustration && illo(illustration));
+}
+
+const STEPS = ["Comparte lo que recibiste", "Revisamos la información", "Te ayudamos a actuar"];
+export function stepper(current) {
+  return h("ol", { class: "stepper", "aria-label": "Avance" }, STEPS.map((label, i) =>
+    h("li", { class: i + 1 < current ? "done" : i + 1 === current ? "current" : "", "aria-current": i + 1 === current ? "step" : null }, label)));
+}
+
+/** Ventana accesible: hoja inferior en celular, centrada en escritorio. Solo una a la vez.
+ *  Devuelve { close, dialog }. `actions` son [etiqueta, alPulsar, clase] o nodos. */
+export function openSheet({ title, content, actions = [], iconName, tone = "tone-mint", illustration, onClose }) {
+  const opener = document.activeElement;
+  document.querySelectorAll("dialog").forEach((d) => d.close("no"));
+  const titleId = `sheet-${Math.random().toString(36).slice(2, 8)}`;
+  const body = h("div", { class: "sheet-body", tabIndex: -1 }, illustration && illo(illustration), content);
+  const dialog = h("dialog", { class: "sheet", "aria-labelledby": titleId });
+  let closing = false;
+  const close = (value = "no") => {
+    if (closing || !dialog.open) return;
+    closing = true;
+    dialog.classList.add("closing");
+    setTimeout(() => dialog.close(value), 180);
+  };
+  add(dialog,
+    h("div", { class: "sheet-head" },
+      iconName && h("span", { class: `badge-icon ${tone}` }, icon(iconName)),
+      h("h2", { id: titleId }, title),
+      h("button", { type: "button", class: "icon-button", "aria-label": "Cerrar", onclick: () => close() }, icon("x"))),
+    body,
+    actions.length > 0 && h("div", { class: "sheet-foot" }, actions.map((a) => Array.isArray(a) ? button(a[0], { kind: a[2] || "", onclick: () => { if (a[1]?.() !== false) close("yes"); } }) : a)));
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
+  dialog.addEventListener("close", () => {
+    stopSpeaking();
+    dialog.remove();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+    onClose?.(dialog.returnValue);
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  return { close, dialog };
+}
+
+export function confirmDialog({ title, content, accept = "Continuar", cancel = "Cancelar", iconName = "shield-check" }) {
   return new Promise((resolve) => {
-    const dialog = h("dialog", { "aria-label": title }, h("h2", { class: "mt-0" }, title), content,
-      h("div", { class: "actions" },
-        button(accept, { kind: "primary", onclick: () => dialog.close("yes") }),
-        button(cancel, { onclick: () => dialog.close("no") })));
-    dialog.addEventListener("close", () => { resolve(dialog.returnValue === "yes"); dialog.remove(); });
-    document.body.append(dialog);
-    dialog.showModal();
+    openSheet({ title, content, iconName, actions: [[accept, null, "primary"], [cancel, () => { resolve(false); }]], onClose: (value) => resolve(value === "yes") });
   });
 }
 

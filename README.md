@@ -151,7 +151,7 @@ backend/         handlers, services, analyzers, core
 data/            reglas, países, entidades, rutas, casos
 frontend/        PWA
 infrastructure/  plantilla AWS SAM
-scripts/         servidor local, empaquetado, instalación
+scripts/         servidor local, empaquetado, instalación, generación de iconos e ilustraciones
 tests/           escenarios y unitarias
 docs/            documentación
 ```

@@ -1,6 +1,6 @@
 import { api, getDirectory, staticJson } from "../api.js";
 import { load, prefs, save, setPref } from "../store.js";
-import { backLink, button, errorBox, fill, h, icon, listenButton, loading, note, optionLink } from "../ui.js";
+import { backLink, button, emptyState, errorBox, fill, h, icon, illo, listenButton, loading, note, openSheet, optionLink } from "../ui.js";
 import { channelCard } from "./result.js";
 
 /** Sin conexión, combina las guías generales descargadas previamente. */
@@ -35,10 +35,20 @@ async function fetchPlan(request) {
   }
 }
 
+const STEP_ART = {
+  pausa: "pausa", cerrar_pagina: "celular", no_ingresar: "candado", llamar_banco: "billetera", bloquear: "candado", reportar_operacion: "reporte",
+  constancia: "reporte", dispositivo_seguro: "celular", cambiar_clave_otros: "candado", guardar_evidencias: "evidencias", revisar_movimientos: "billetera",
+  denunciar: "reporte", desconectar: "celular", otro_dispositivo: "celular", asistencia_tecnica: "confianza", no_abrir_mas: "celular", documentos: "reporte",
+  wa_recuperar: "mensaje", wa_avisar: "confianza", wa_proteger: "candado", no_mas_codigos: "candado", verificar_fuera: "confianza", llamar_familiar: "confianza",
+  revisar_banco_propio: "billetera", verificar_comprobante_propio: "billetera", verificar_vendedor: "compra", pago_protegido: "compra",
+  verificar_oferta: "caso_empleo", regulador: "caso_banco", consultar_alguien: "confianza", bloquear_contacto: "candado",
+};
+
 export function planView(root) {
   const progress = load("progress", null);
   if (!progress) {
-    root.append(backLink("#/proteccion"), h("h1", {}, "Aún no tienes una ruta en curso"), h("div", { class: "actions" }, button("Analizar algo", { href: "#/analizar", kind: "primary" }), button("Creo que ya me estafaron", { href: "#/emergencia" })));
+    root.append(backLink("#/proteccion"), emptyState("vacio", "Aún no tienes una ruta en curso", "Empieza analizando algo o cuéntanos qué ocurrió.",
+      button("Analizar algo", { href: "#/analizar", kind: "primary" }), button("Creo que ya me estafaron", { href: "#/emergencia" })));
     return;
   }
   runPlan(root, progress);
@@ -53,7 +63,8 @@ async function runPlan(root, progress) {
     fill(root, backLink(), errorBox(error, () => runPlan(root, progress)));
     return;
   }
-  const persist = () => save("progress", { ...progress, title: plan.title });
+  // Se guardan solo títulos genéricos de los pasos, para mostrar pendientes en «Mi protección».
+  const persist = () => save("progress", { ...progress, title: plan.title, steps: plan.steps.map((s) => ({ id: s.id, title: s.title })) });
   persist();
 
   // Preguntas de la emergencia, una por pantalla.
@@ -63,8 +74,11 @@ async function runPlan(root, progress) {
       progress.request.answers = { ...(progress.request.answers || {}), [pending.key]: value };
       runPlan(root, progress);
     };
-    fill(root, backLink("#/emergencia"), h("p", { class: "eyebrow" }, "Para darte los pasos correctos"), h("h1", { tabIndex: -1 }, pending.text),
-      h("div", { class: "answers mt-3" }, button("Sí", { onclick: () => answer("yes") }), button("No", { onclick: () => answer("no") }), button("No estoy seguro", { onclick: () => answer("unsure") })));
+    fill(root, backLink("#/emergencia"), h("div", { class: "surface step-card" },
+      illo("pausa"),
+      h("p", { class: "small-note mb-1" }, "Para darte los pasos correctos"),
+      h("h1", { tabIndex: -1 }, pending.text),
+      h("div", { class: "answers mt-3" }, button("Sí", { kind: "block big", onclick: () => answer("yes") }), button("No", { kind: "block big", onclick: () => answer("no") }), button("No estoy seguro", { kind: "block big", onclick: () => answer("unsure") }))));
     root.querySelector("h1").focus({ preventScroll: true });
     return;
   }
@@ -92,20 +106,21 @@ async function runPlan(root, progress) {
       setPref("bank", select.value);
       runPlan(root, progress);
     });
-    return h("div", {}, h("label", { class: "label", for: "bank" }, "¿Con qué entidad?"), select);
+    return h("div", { class: "text-start" }, h("label", { class: "label", for: "bank" }, "¿Con qué entidad?"), select);
   };
 
   function finalScreen() {
     const completed = plan.steps.filter((s) => done.has(s.id)).length;
-    fill(root, 
+    fill(root,
       backLink("#/proteccion", "Mi protección"),
-      h("h1", { tabIndex: -1 }, completed === total ? "Completaste tu lista de acciones" : "Resumen de tu ruta"),
-      h("p", {}, `Marcaste ${completed} de ${total} acciones como realizadas. Son acciones que tú indicas; el sistema no las verifica.`),
-      h("ul", { class: "options" }, plan.steps.map((s, i) => optionLink({ onclick: () => go(i), iconName: done.has(s.id) ? "circle-check" : "circle", title: s.title, text: done.has(s.id) ? "Marcada como hecha" : "Pendiente", kind: done.has(s.id) ? "done" : "" }))),
+      h("div", { class: "surface step-card" },
+        illo(completed === total ? "listo" : "pausa", "art pop"),
+        h("h1", { tabIndex: -1 }, completed === total ? "Completaste las acciones seleccionadas" : "Resumen de tu ruta"),
+        h("p", {}, `Marcaste ${completed} de ${total} acciones. Son acciones que tú indicas; no las podemos verificar.`),
+        h("div", { class: "actions justify-content-center" }, button("Preparar un reporte", { href: "#/reporte", kind: "primary", iconName: "file-pen" }), button("Volver al inicio", { href: "#/" }))),
       note("shield", plan.closing, "info"),
-      plan.financial_note && h("p", {}, plan.financial_note),
-      plan.report_note && h("p", {}, plan.report_note),
-      h("div", { class: "actions" }, button("Preparar un reporte", { href: "#/reporte", kind: "primary", iconName: "file-pen" }), button("Volver al inicio", { href: "#/" })),
+      h("ul", { class: "options" }, plan.steps.map((s, i) => optionLink({ onclick: () => go(i), iconName: done.has(s.id) ? "circle-check" : "circle", title: s.title, text: done.has(s.id) ? "Marcada como hecha" : "Pendiente", kind: done.has(s.id) ? "done" : "" }))),
+      (plan.financial_note || plan.report_note) && h("details", { class: "surface" }, h("summary", {}, icon("info"), "Reclamos y denuncia"), plan.financial_note && h("p", {}, plan.financial_note), plan.report_note && h("p", { class: "mb-0" }, plan.report_note)),
     );
   }
 
@@ -113,44 +128,61 @@ async function runPlan(root, progress) {
     const index = Math.min(progress.index, total);
     if (index >= total) return finalScreen();
     const step = plan.steps[index];
-    fill(root, 
+    const hasChannel = step.channels.length > 0;
+    const complete = () => { done.add(step.id); go(index + 1); };
+    const showChannels = () => openSheet({
+      title: "Canal oficial", iconName: "badge-check",
+      content: h("div", {}, step.channel_message && h("p", {}, step.channel_message), step.channels.map(channelCard)),
+      actions: [["Ya realicé este paso", complete, "primary"], ["Cerrar", null]],
+    });
+    fill(root,
       backLink("#/proteccion", "Guardar y salir"),
-      h("p", { class: "eyebrow" }, plan.title),
-      index === 0 && h("p", { class: "muted" }, plan.intro),
+      h("p", { class: "small-note mb-0" }, h("strong", {}, `Paso ${index + 1} de ${total}`), ` · ${plan.title}`),
+      h("div", { class: "dots-progress", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": index + 1, "aria-label": "Avance de la ruta" },
+        plan.steps.map((s, i) => h("span", { class: i === index ? "current" : done.has(s.id) ? "done" : "" }))),
       plan.offline && note("wifi-off", "Estás viendo la guía general descargada en tu dispositivo.", "warn"),
-      h("p", { class: "small-note mb-0" }, `Paso ${index + 1} de ${total}`),
-      h("div", { class: "progress-x", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": index + 1, "aria-label": "Avance de la ruta" }, h("div", { ref: "bar" })),
-      h("div", { class: "card-x step-card" },
+      h("div", { class: "surface step-card" },
+        illo(STEP_ART[step.id] || "pausa"),
         h("h1", { tabIndex: -1 }, step.title),
         h("p", { class: "big" }, step.text),
-        h("p", { class: "muted" }, h("strong", {}, "Por qué: "), step.why),
-        listenButton("Escuchar", () => ({ step_id: step.id }), () => `${step.title}. ${step.text} ${step.why}`)),
-      step.channel_kind === "bank" && bankPicker(),
-      step.channels.map(channelCard),
-      step.channel_message && note("info", step.channel_message, "info"),
-      h("div", { class: "actions" },
-        button(done.has(step.id) ? "Hecha · continuar" : "Ya lo hice", { kind: "primary block", iconName: "check", onclick: () => { done.add(step.id); go(index + 1); } }),
-        button("Atrás", { iconName: "arrow-left", onclick: () => go(Math.max(0, index - 1)), disabled: index === 0 }),
-        button("Seguir sin marcar", { kind: "ghost", onclick: () => go(index + 1) })),
+        step.channel_kind === "bank" && bankPicker(),
+        !hasChannel && step.channel_message && note("info", step.channel_message, "info"),
+        h("div", { class: "actions stack justify-content-center" },
+          hasChannel && button("Consultar canal oficial", { kind: "primary block big", iconName: "phone", "aria-haspopup": "dialog", onclick: showChannels }),
+          button(done.has(step.id) ? "Hecho · continuar" : "Ya realicé este paso", { kind: hasChannel ? "block" : "primary block big", iconName: "check", onclick: complete })),
+        listenButton("Escuchar", () => ({ step_id: step.id }), () => `${step.title}. ${step.text} ${step.why}`),
+        h("details", {}, h("summary", {}, icon("circle-help"), "¿Por qué?"), h("p", { class: "mb-0" }, step.why))),
+      h("div", { class: "d-flex justify-content-between gap-2" },
+        button("Atrás", { iconName: "arrow-left", kind: "small ghost", onclick: () => go(Math.max(0, index - 1)), disabled: index === 0 }),
+        button("Seguir sin marcar", { kind: "small ghost", onclick: () => go(index + 1) })),
     );
-    root.querySelector(".progress-x > div").style.width = `${((index + 1) / total) * 100}%`;
   }
   show();
 }
+
+const MAIN = ["abri_enlace", "compartio_clave", "envie_dinero", "perdi_acceso", "instale_app", "compartio_documentos"];
+const TONES = ["tone-blue", "tone-lav", "tone-red", "tone-amber", "tone-mint", "tone-blue"];
+const SHORT = { abri_enlace: "Abrí un enlace", compartio_clave: "Compartí mi contraseña", envie_dinero: "Envié dinero", perdi_acceso: "Perdí mi cuenta", instale_app: "Instalé una aplicación", compartio_documentos: "Compartí información personal" };
 
 export async function emergencyView(root) {
   const start = (situation) => {
     save("progress", { request: { situations: [situation], answers: {}, country: prefs().country, bank_id: prefs().bank }, done: [], index: 0 });
     location.hash = "#/ruta";
   };
+  const holder = h("div", {}, loading("Cargando opciones…"));
   root.append(
     backLink(),
-    h("h1", {}, "Vamos a ayudarte"),
-    h("p", { class: "fs-5" }, "Vamos a ayudarte a proteger tus cuentas y reducir los riesgos. Cuéntanos qué ocurrió."),
+    h("div", { class: "page-head" }, h("div", {}, h("h1", {}, "Estamos aquí para ayudarte."), h("p", {}, "Cuéntanos qué ocurrió.")), illo("emergencia")),
+    holder,
+    h("p", { class: "privacy-line" }, icon("lock"), "No te pediremos claves, códigos ni números de tarjeta."),
   );
-  const list = h("ul", { class: "options two" });
-  root.append(list, h("p", { class: "small-note" }, icon("lock"), " No te pediremos claves, códigos ni números de tarjeta."));
-  list.append(h("li", {}, loading("Cargando opciones…")));
   const directory = await getDirectory();
-  list.replaceChildren(...directory.situations.map((s) => optionLink({ onclick: () => start(s.id), iconName: s.icon, title: s.label })));
+  const byId = new Map(directory.situations.map((s) => [s.id, s]));
+  const main = MAIN.map((id) => byId.get(id)).filter(Boolean);
+  const others = directory.situations.filter((s) => !MAIN.includes(s.id));
+  holder.replaceChildren(
+    h("ul", { class: "situations" }, main.map((s, i) => h("li", {}, h("button", { type: "button", class: `tile ${TONES[i]}`, onclick: () => start(s.id) }, icon(s.icon), h("strong", {}, SHORT[s.id] || s.label))))),
+    h("h2", {}, "Otra situación"),
+    h("ul", { class: "options two" }, others.map((s) => optionLink({ onclick: () => start(s.id), iconName: s.icon, title: s.label }))),
+  );
 }
