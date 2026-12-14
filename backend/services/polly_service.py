@@ -37,11 +37,16 @@ def speak(text: str, *, cacheable: bool = False) -> dict:
 
     if not quota_service.allow("polly"):
         raise ValidationError(UNAVAILABLE, 503)
-    try:
-        response = client("polly").synthesize_speech(Text=text, OutputFormat="mp3", VoiceId=voice, Engine=engine)
-        audio = response["AudioStream"].read()
-    except Exception as exc:  # noqa: BLE001
-        log.warning("polly_unavailable error=%s", type(exc).__name__)
+    audio = None
+    # No todas las regiones tienen voces neurales (Ohio, por ejemplo): se cae a la estándar.
+    for option in dict.fromkeys((engine, "standard")):
+        try:
+            response = client("polly").synthesize_speech(Text=text, OutputFormat="mp3", VoiceId=voice, Engine=option)
+            audio = response["AudioStream"].read()
+            break
+        except Exception as exc:  # noqa: BLE001
+            log.warning("polly_unavailable engine=%s error=%s", option, type(exc).__name__)
+    if audio is None:
         raise ValidationError(UNAVAILABLE, 503)
 
     if bucket:

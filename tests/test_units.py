@@ -383,3 +383,19 @@ def test_image_endpoint_masks_what_the_model_reads(api, monkeypatch):
     use_vision(monkeypatch, "Tu clave es Abc12345")
     status, body = api("POST", "/api/extract/image", {"image_base64": base64.b64encode(PNG).decode()})
     assert status == 200 and body["data"]["reader"] == "ai" and "Abc12345" not in body["data"]["text"]
+
+
+def test_voice_falls_back_to_standard_engine(monkeypatch):
+    import io
+    engines = []
+
+    class FakePolly:
+        def synthesize_speech(self, **request):
+            engines.append(request["Engine"])
+            if request["Engine"] == "neural":
+                raise RuntimeError("motor no disponible en la región")
+            return {"AudioStream": io.BytesIO(b"mp3")}
+
+    monkeypatch.setattr(polly_service, "client", lambda *_, **__: FakePolly())
+    assert polly_service.speak("Antes de confiar, verifica.")["audio_base64"]
+    assert engines == ["neural", "standard"]
