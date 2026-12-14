@@ -35,7 +35,7 @@ export function home(root) {
         h("div", {}, h("h2", {}, "Aprende a reconocer estafas"), h("p", {}, "Practica con situaciones cotidianas."),
           button("Comenzar práctica", { href: "#/aprender", iconName: "graduation-cap" })))),
     h("p", { class: "privacy-line" }, icon("lock"),
-      h("span", {}, h("strong", {}, "Nunca te pediremos claves, códigos ni acceso a tu banco. "), "Demostración: usa datos ficticios. ",
+      h("span", {}, h("strong", {}, "Nunca te pediremos claves, códigos ni acceso a tu banco. "),
         h("a", { href: "#/privacidad" }, "Cómo cuidamos lo que escribes"))),
   );
 }

@@ -300,7 +300,7 @@ function imageTool(panel, purpose) {
   const zone = h("div", { class: "dropzone" },
     illo(purpose === "proof" ? "billetera" : "captura"),
     h("strong", {}, purpose === "proof" ? "Sube el comprobante" : "Sube tu captura"),
-    h("span", { class: "small-note" }, "Arrástrala aquí o elígela. PNG o JPG ficticia; no se guarda."),
+    h("span", { class: "small-note" }, "Arrástrala aquí o elígela. PNG o JPG; no se guarda."),
     h("div", { class: "actions" },
       button("Elegir imagen", { iconName: "image-up", kind: "primary", onclick: () => picker.click() }),
       button("Tomar foto", { iconName: "camera", kind: "only-narrow", onclick: () => camera.click() })),
