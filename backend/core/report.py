@@ -15,7 +15,7 @@ def _clean(value: str) -> str:
 def build(body: dict) -> dict:
     country = validators.country(body)
     incident = INCIDENTS[validators.choice(body, "incident", INCIDENTS, "otro")]
-    channel = CHANNELS[validators.choice(body, "channel", CHANNELS, "otro")]
+    channel = CHANNELS[validators.choice(body, "channel", CHANNELS, "otro")] if body.get("channel") else "No indicado"
     when = _clean(validators.string(body, "when", max_len=80, label="cuándo ocurrió"))
     what = _clean(validators.string(body, "what", required=True, min_len=10, max_len=1500, label="qué ocurrió"))
     asked = _clean(validators.string(body, "asked", max_len=400, label="qué te pidieron"))
@@ -58,4 +58,4 @@ def build(body: dict) -> dict:
 
     info = directory_service.country_info(country)
     authorities = [directory_service.public(e) for e in (directory_service.get(i) for i in info.get("authorities", [])) if e]
-    return {"draft": text, "ai_used": ai_used, "authorities": authorities, "report_note": info.get("report_note", "")}
+    return {"draft": text, "description": description, "ai_used": ai_used, "authorities": authorities, "report_note": info.get("report_note", "")}

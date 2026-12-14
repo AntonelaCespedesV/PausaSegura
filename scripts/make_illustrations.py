@@ -162,6 +162,7 @@ def illustrations() -> dict:
             path("M104 126 v-44 q22 -10 38 0 q16 -10 38 0 v44 q-22 -10 -38 0 q-16 -10 -38 0 z", fill=WHITE, stroke=PETROL, width=3.5),
             path("M142 82 v44", stroke=PETROL, width=3), rect(112, 92, 20, 5, LINE, 2.5), rect(112, 104, 20, 5, LINE, 2.5), rect(152, 92, 20, 5, LINE, 2.5),
             circle(142, 42, 20, GOLD), rect(134, 60, 16, 10, PETROL, 3), path("M142 12 v-6 M170 42 h6 M114 42 h-6 M163 22 l5 -5 M121 22 l-5 -5", stroke=GOLD, width=4)),
+        "mi_reporte": tile(MINT, doc(48, 24, 86, 112), shield(104, 68, 1.15, fill=PETROL, mark="check"), sparkle(150, 34, 7), sparkle(30, 70, 5)),
         "reporte": tile(BLUE_S, doc(52, 28), group(126, 62, 1, rect(0, 0, 16, 66, GOLD, 4), path("M0 66 l8 16 8 -16 z", fill=SKIN), path("M5 76 l3 6 3 -6 z", fill=DEEP), rect(0, 0, 16, 12, CORAL, 4), rotate=28), check_badge(52, 124, 15)),
         "confianza": tile(AMBER_S,
             person(24, 52, 1.05, top=EMERALD, style="short"), person(100, 52, 1.05, top=BLUE, skin=SKIN_2, style="gray"),

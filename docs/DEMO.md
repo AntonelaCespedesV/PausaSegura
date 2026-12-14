@@ -36,7 +36,7 @@
 
 - Pregunta sencilla, ruta personalizada, elige el BCP: aparece su canal oficial.
 - *Consultar canal oficial*, luego *Ya realicé este paso*: avanza la barra de progreso.
-- *Mi protección > Preparar un reporte*: borrador editable; no se envía nada solo.
+- *Preparar un reporte*: ya trae lo que respondiste; como mucho confirma qué llegaste a hacer. Muestra *Descargar reporte PDF* y *Editar información*. No se envía nada solo.
 
 ## 4:00 – 4:40 · AWS (35 % de la nota)
 

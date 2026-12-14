@@ -1,4 +1,5 @@
 import { api, staticJson } from "../api.js";
+import { incidentFromAnalysis } from "../incident.js";
 import { maskSensitive } from "../privacy.js";
 import { prefs, state } from "../store.js";
 import { backLink, button, confirmDialog, errorBox, h, icon, illo, note, openSheet, optionLink, pageHead, scanner, stepper, toast } from "../ui.js";
@@ -81,8 +82,9 @@ async function submit(status, submitButton, path, body, textKeys) {
     status.replaceChildren(scanner(...CHECKS[path]));
     status.scrollIntoView({ block: "center" });
     try {
-      state.result = await api(path, { ...safe, country: prefs().country });
-      state.context = null;
+      const country = prefs().country;
+      // Cada análisis abre un caso nuevo: sus datos no se mezclan con los de otro.
+      incidentFromAnalysis(await api(path, { ...safe, country }), country);
       if (status.isConnected) location.hash = "#/resultado";
     } catch (error) {
       form.hidden = false;

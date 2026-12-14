@@ -5,7 +5,8 @@ import { messageView, emailView, linkView, imageView, purchaseView } from "./vie
 import { resultView } from "./views/result.js";
 import { planView, emergencyView } from "./views/plan.js";
 import { learnView, caseView } from "./views/learn.js";
-import { protectionView, reportView, trustView, directoryView } from "./views/protection.js";
+import { protectionView, trustView, directoryView } from "./views/protection.js";
+import { reportView } from "./views/report.js";
 import { settingsView, privacyView } from "./views/settings.js";
 
 const routes = [
@@ -22,7 +23,7 @@ const routes = [
   [/^aprender$/, learnView, "aprender", "Aprende a protegerte", true],
   [/^aprender\/([a-z_]+)$/, caseView, "aprender", "Practicar"],
   [/^proteccion$/, protectionView, "proteccion", "Mi protección"],
-  [/^reporte$/, reportView, "proteccion", "Preparar un reporte"],
+  [/^reporte(?:\/(nuevo))?$/, reportView, "proteccion", "Mi reporte de incidente"],
   [/^confianza$/, trustView, "proteccion", "Segunda opinión"],
   [/^canales$/, directoryView, "proteccion", "Canales oficiales"],
   [/^ajustes$/, settingsView, "", "Ajustes"],

@@ -4,9 +4,17 @@ Tiempo orientativo: entre 20 y 40 minutos la primera vez. La forma más sencilla
 
 Región sugerida: `us-east-1` (Norte de Virginia). Comprueba allí la disponibilidad de Bedrock, Textract y Polly neural.
 
+## Con el plan gratuito de AWS
+
+Las cuentas nuevas pueden elegir el **plan gratuito**: trae créditos, dura 6 meses o hasta gastarlos y no cobra mientras no lo cambies al plan de pago ([condiciones](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html)).
+
+- No pulses **Plan de actualización** ni actives AWS Organizations: ambas cosas pasan la cuenta al plan de pago.
+- En Bedrock usa un modelo **Amazon Nova**. Los modelos de otras empresas se contratan por AWS Marketplace y exigen un medio de pago.
+- Si algún servicio no está disponible en tu plan, la app sigue funcionando: sin Bedrock usa las reglas, sin Textract se escribe el texto a mano y sin Polly habla la voz del dispositivo.
+
 ## 0. Antes de empezar
 
-- Una cuenta de AWS y un usuario con permisos para CloudFormation, IAM, Lambda, API Gateway, S3, DynamoDB, CloudWatch, Bedrock y Amplify. No uses el usuario raíz.
+- Una cuenta de AWS y un usuario con permisos para CloudFormation, IAM, Lambda, API Gateway, S3, DynamoDB, CloudWatch, Bedrock y Amplify. Evita trabajar con el usuario raíz y, en cualquier caso, protégelo con verificación en dos pasos (MFA).
 - Crea un **presupuesto** en *Billing > Budgets* con alerta por correo.
 
 ## 1. Subir el código a GitHub
@@ -41,11 +49,11 @@ git push -u origin main
 
 ## 2. Habilitar y probar Bedrock
 
-1. Consola de **Amazon Bedrock** > catálogo de modelos. Elige un modelo de texto (uno pequeño y económico basta) y pruébalo en el *Playground*. Si pide solicitar acceso o completar un formulario de caso de uso, hazlo.
+1. Consola de **Amazon Bedrock** > catálogo de modelos. Elige un modelo **Amazon Nova** pequeño (Micro o Lite) y pruébalo en el *Playground*.
 2. En CloudShell, busca el identificador que se usa para invocarlo (muchos modelos exigen un *perfil de inferencia*):
 
 ```bash
-aws bedrock list-inference-profiles --region us-east-1 --query "inferenceProfileSummaries[].inferenceProfileId" --output text
+aws bedrock list-inference-profiles --region us-east-1 --query "inferenceProfileSummaries[?contains(inferenceProfileId, 'nova')].inferenceProfileId" --output text
 ```
 
 3. Pruébalo:
@@ -71,7 +79,7 @@ Textract no requiere habilitación; se prueba desde la app en el paso 8.
 En CloudShell:
 
 ```bash
-git clone https://github.com/TU_USUARIO/pausasegura.git
+git clone https://github.com/AntonelaCespedesV/PausaSegura.git pausasegura
 cd pausasegura
 python3 scripts/build_lambda.py
 sam deploy --guided --template-file infrastructure/template.yaml --capabilities CAPABILITY_IAM

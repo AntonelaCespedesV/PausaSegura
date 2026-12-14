@@ -3,8 +3,8 @@
 ## Datos
 
 - Sin inicio de sesión. No se piden contraseñas, PIN, códigos, CVV, tarjetas ni documentos.
-- Mensajes, correos, imágenes y resultados viven en memoria; no se persisten.
-- En el navegador solo se guardan preferencias y progreso (país, tamaño de texto, contraste, pasos marcados). Se borran desde Ajustes.
+- Mensajes, correos, imágenes, resultados, respuestas del análisis y reportes viven en memoria; no se persisten. El PDF se genera en el dispositivo.
+- En el navegador solo se guardan preferencias y progreso (país, tamaño de texto, contraste, casos completados y la ruta en curso: situaciones elegidas en la guía de emergencia, sus respuestas sí/no y los títulos de los pasos). Se borran desde «Mi protección».
 - La caché sin conexión contiene archivos estáticos y guías generales, nunca respuestas de la API.
 - Antes de enviar se ocultan datos sensibles detectados y se avisa. Es detección por patrones: **no es anonimización completa**.
 - Las imágenes se vuelven a exportar en el navegador, lo que elimina sus metadatos, y se pueden tapar o recortar.

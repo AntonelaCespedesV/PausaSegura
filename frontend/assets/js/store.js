@@ -1,3 +1,5 @@
+import { clearIncidents } from "./incident.js";
+
 // Solo se guardan preferencias y progreso no sensibles. Los mensajes, correos,
 // imágenes y resultados viven únicamente en memoria y desaparecen al cerrar.
 const PREFIX = "pausasegura.";
@@ -23,8 +25,7 @@ export function clearAll() {
   try {
     Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
   } catch { /* sin almacenamiento */ }
-  state.result = null;
-  state.context = null;
+  clearIncidents();
 }
 
 export const prefs = () => ({ country: "PE", text: "normal", contrast: "normal", bank: "", ...load("prefs", {}) });
@@ -41,4 +42,4 @@ export function applyPrefs() {
 }
 
 // Estado en memoria (no se persiste).
-export const state = { result: null, context: null, draftText: "" };
+export const state = { draftText: "" };

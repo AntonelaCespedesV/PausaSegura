@@ -1,6 +1,7 @@
-import { api, getDirectory } from "../api.js";
-import { clearAll, load, prefs, state } from "../store.js";
-import { add, backLink, button, confirmDialog, copyText, emptyState, errorBox, h, icon, illo, loading, note, optionLink, pageHead, toast } from "../ui.js";
+import { getDirectory } from "../api.js";
+import { currentIncident, incidentFromProgress } from "../incident.js";
+import { clearAll, load, prefs, save } from "../store.js";
+import { add, backLink, button, confirmDialog, copyText, emptyState, h, icon, loading, note, optionLink, pageHead, toast } from "../ui.js";
 import { cases, progressBar } from "./learn.js";
 import { channelCard } from "./result.js";
 
@@ -24,7 +25,8 @@ export function protectionView(root) {
       h("h2", { class: "mt-2 mb-1" }, progress.title || "Ruta en curso"),
       steps.length > 0 && [h("p", { class: "mb-0 small-note" }, `${steps.length - pending.length} completadas · ${pending.length} pendientes`), progressBar(steps.length - pending.length, steps.length, "Acciones completadas")],
       h("ul", { class: "checks" }, pending.slice(0, 3).map((s) => h("li", {}, h("span", { class: "what" }, s.title), h("span", { class: "tag tone-amber" }, icon("circle"), "Pendiente")))),
-      h("div", { class: "actions mb-0" }, button("Continuar mi ruta", { href: "#/ruta", kind: "primary block", iconName: "arrow-right" })));
+      h("div", { class: "actions mb-0" }, button("Continuar mi ruta", { href: "#/ruta", kind: "primary block", iconName: "arrow-right" }), // El reporte es el de esta ruta, aunque después se haya revisado otra cosa.
+        button("Preparar un reporte", { kind: "block", iconName: "file-pen", onclick: () => { save("progress", { ...progress, incident_id: incidentFromProgress(progress).id }); location.hash = "#/reporte"; } })));
   } else {
     route = emptyState("vacio", progress ? "Completaste tus acciones" : "No tienes acciones pendientes",
       progress ? "Sigue atento a tus movimientos y avisos." : "Cuando empieces una ruta de protección, la verás aquí.",
@@ -77,99 +79,9 @@ export async function directoryView(root) {
   );
 }
 
-// ---------------- Reporte guiado ----------------
-const QUESTIONS = [
-  { key: "incident", title: "¿Qué tipo de problema fue?", type: "one", options: { estafa_intento: "Intentaron estafarme (no perdí nada)", dinero: "Envié dinero", datos: "Entregué claves, códigos o datos", cuenta: "Entraron a una cuenta mía", suplantacion: "Se hicieron pasar por mí o por alguien", otro: "Otra cosa" } },
-  { key: "when", title: "¿Cuándo ocurrió?", type: "text", placeholder: "Ejemplo: ayer por la tarde", max: 80, optional: true },
-  { key: "channel", title: "¿Cómo te contactaron?", type: "one", options: { whatsapp: "WhatsApp", sms: "SMS", correo: "Correo electrónico", llamada: "Llamada", redes: "Redes sociales", web: "Una página o enlace", otro: "Otro" } },
-  { key: "what", title: "Cuenta qué ocurrió", type: "area", hint: "Usa datos ficticios en esta demostración. No escribas claves ni números de tarjeta.", max: 1500, min: 10 },
-  { key: "asked", title: "¿Qué te pidieron?", type: "text", placeholder: "Ejemplo: pagar una comisión", max: 400, optional: true },
-  { key: "actions", title: "¿Qué hiciste?", type: "many", options: { ninguna: "Nada todavía", enlace: "Abrí un enlace", clave: "Entregué una contraseña", codigo: "Entregué un código", dinero: "Envié dinero", app: "Instalé una aplicación", archivo: "Descargué un archivo", documentos: "Compartí documentos", banco: "Avisé a mi entidad" } },
-  { key: "evidence", title: "¿Qué evidencias conservas?", type: "many", options: { captura: "Capturas de pantalla", mensaje: "El mensaje o correo original", comprobante: "Comprobante de la operación", numero: "Número o dirección del remitente", enlace: "El enlace", constancia: "Constancia de reclamo" } },
-];
-
-export function reportView(root) {
-  const answers = { actions: [], evidence: [] };
-  let index = 0;
-
-  const show = () => {
-    const q = QUESTIONS[index];
-    const status = h("div");
-    let input = null;
-    let body;
-    const advance = () => { index += 1; index < QUESTIONS.length ? show() : generate(); };
-    const id = `q-${q.key}`;
-    if (q.type === "one") {
-      body = h("div", {}, Object.entries(q.options).map(([value, label]) => h("button", { type: "button", class: "choice", "aria-pressed": String(answers[q.key] === value), onclick: () => { answers[q.key] = value; advance(); } }, label)));
-    } else if (q.type === "many") {
-      body = h("div", { class: "surface", role: "group" }, Object.entries(q.options).map(([value, label]) => {
-        const box = h("input", { type: "checkbox", checked: answers[q.key].includes(value) });
-        box.addEventListener("change", () => { answers[q.key] = box.checked ? [...answers[q.key], value] : answers[q.key].filter((v) => v !== value); });
-        return h("label", { class: "check" }, box, h("span", {}, label));
-      }));
-    } else {
-      input = h(q.type === "area" ? "textarea" : "input", { id, class: "field", maxLength: q.max, placeholder: q.placeholder || "", autocomplete: "off" });
-      input.value = answers[q.key] || "";
-      body = h("div", {}, h("label", { class: "label", for: id }, h("span", { class: "sr-only" }, q.title), h("span", { class: "hint" }, q.hint || (q.optional ? "Opcional" : ""))), input);
-    }
-    const next = q.type === "one" ? null : button(index === QUESTIONS.length - 1 ? "Crear borrador" : "Siguiente", {
-      kind: "primary", iconName: "arrow-right", onclick: () => {
-        if (input) {
-          const value = input.value.trim();
-          if (q.min && value.length < q.min) { status.replaceChildren(note("circle-alert", "Cuéntanos un poco más (al menos una frase).", "error")); input.focus(); return; }
-          answers[q.key] = value;
-        }
-        advance();
-      },
-    });
-    root.replaceChildren(
-      index === 0 ? backLink("#/proteccion") : h("button", { type: "button", class: "back", onclick: () => { index -= 1; show(); } }, "← Pregunta anterior"),
-      h("p", { class: "small-note mb-0" }, `Reporte · pregunta ${index + 1} de ${QUESTIONS.length}`),
-      progressBar(index + 1, QUESTIONS.length, "Avance del reporte"),
-      index === 0 && illo("reporte", "mini-art"),
-      h("h1", { tabIndex: -1 }, q.title),
-      body, status, h("div", { class: "actions" }, next),
-    );
-    if (index > 0) root.querySelector("h1").focus({ preventScroll: true });
-  };
-
-  const generate = async () => {
-    root.replaceChildren(loading("Ordenando los hechos…"));
-    let data;
-    try {
-      data = await api("/api/report/generate", { ...answers, country: prefs().country, use_ai: true });
-    } catch (error) {
-      root.replaceChildren(backLink("#/proteccion"), errorBox(error, generate));
-      return;
-    }
-    const draft = h("textarea", { id: "draft", class: "field", rows: 18 });
-    draft.value = data.draft;
-    const download = () => {
-      const url = URL.createObjectURL(new Blob([draft.value], { type: "text/plain;charset=utf-8" }));
-      const a = h("a", { href: url, download: "reporte-pausasegura.txt" });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
-    root.replaceChildren(
-      backLink("#/proteccion"),
-      h("h1", {}, "Tu borrador"),
-      note("pencil", "Revísalo y cámbialo como quieras. No lo hemos enviado a nadie.", "info"),
-      data.ai_used ? note("sparkles", "La inteligencia artificial redactó la descripción solo con tus respuestas. Comprueba que sea fiel.", "warn") : "",
-      h("label", { class: "label", for: "draft" }, "Borrador editable"), draft,
-      h("div", { class: "actions" }, button("Copiar", { iconName: "copy", kind: "primary", onclick: () => copyText(draft.value) }), button("Descargar (.txt)", { iconName: "download", onclick: download })),
-      h("h2", {}, "Dónde presentarlo"),
-      h("p", {}, data.report_note),
-      ...data.authorities.map((e) => channelCard({ ...e.channel, title: e.official_name, status: e.status, verified_at: e.verified_at, source: e.source?.url })),
-    );
-  };
-  show();
-}
-
 // ---------------- Círculo de confianza ----------------
 function summaryFor(acted) {
-  const result = state.result;
+  const result = currentIncident()?.analysis;
   const asks = result?.signals.filter((s) => s.severity !== "info").slice(0, 3).map((s) => s.label.charAt(0).toLowerCase() + s.label.slice(1)) || [];
   const about = result ? `Recibí un ${result.input_type === "email" ? "correo" : result.input_type === "url" ? "enlace" : "mensaje"} que podría ser una estafa.` : "Recibí algo que podría ser una estafa.";
   const detail = asks.length ? ` Tiene estas señales: ${asks.join("; ")}.` : "";
@@ -183,7 +95,7 @@ export function trustView(root) {
   const acted = h("input", { type: "checkbox" });
   acted.addEventListener("change", () => { text.value = summaryFor(acted.checked); });
   root.append(
-    backLink(state.result ? "#/resultado" : "#/proteccion"),
+    backLink(currentIncident()?.analysis ? "#/resultado" : "#/proteccion"),
     pageHead("Pide una segunda opinión", "Sin enlaces, números ni datos personales. Tú decides a quién enviarlo.", "confianza"),
     h("label", { class: "check" }, acted, h("span", {}, "Ya hice algo de lo que pedía")),
     h("label", { class: "label", for: "trust" }, "Mensaje para tu persona de confianza"), text,

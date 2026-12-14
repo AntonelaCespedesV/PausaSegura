@@ -1,6 +1,8 @@
 import { api, staticJson } from "../api.js";
-import { prefs, save, state } from "../store.js";
+import { currentIncident, focusIncident, knownSituations, listIncidents, recordAnswer } from "../incident.js";
+import { prefs, save } from "../store.js";
 import { add, backLink, button, emptyState, errorBox, h, icon, listenButton, loading, note, openSheet, stepper } from "../ui.js";
+import { openRoute, startEmergency, startRoute } from "./plan.js";
 
 const RISK = {
   high: { icon: "octagon-alert", lead: "Encontramos señales de una posible estafa.", cta: "Ayúdame a protegerme" },
@@ -212,27 +214,39 @@ function verification(result) {
 }
 
 // ---------------- Preguntas y próximos pasos ----------------
-function questions(result, container, onDone) {
-  const answers = {};
-  let index = 0;
+/** Las respuestas se guardan en el caso al momento: se puede salir y volver sin repetir. */
+function questions(incident, container, onDone) {
+  const result = incident.analysis;
+  const next = () => result.questions.find((q) => !incident.answers[q.id]);
   const show = () => {
-    const q = result.questions[index];
+    const q = next();
+    const index = result.questions.indexOf(q);
     container.replaceChildren(h("div", { class: "surface" },
       h("span", { class: "tag tone-lav" }, icon("message-circle-question"), `Pregunta ${index + 1} de ${result.questions.length}`),
       h("h3", { tabIndex: -1, class: "mt-2" }, q.text),
       h("div", { class: "answers mt-2" }, [["yes", "Sí"], ["no", "No"], ["unsure", "No estoy seguro"]].map(([value, label]) =>
-        button(label, { kind: "block", onclick: () => { answers[q.id] = value; index += 1; index < result.questions.length ? next() : finish(); } })))));
+        button(label, { kind: "block", onclick: () => {
+          recordAnswer(incident, { id: q.id, source: "context", text: q.text, value });
+          if (next()) { show(); container.querySelector("h3").focus({ preventScroll: true }); } else finish();
+        } })))));
   };
-  const next = () => { show(); container.querySelector("h3").focus({ preventScroll: true }); };
   const finish = async () => {
     container.replaceChildren(loading("Ajustando el resultado con tus respuestas…"));
     try {
-      onDone(await api("/api/analyze/context", { category: result.category.id, level: result.risk.level, answers }));
+      await applyContext(incident);
+      onDone();
     } catch (error) {
       container.replaceChildren(errorBox(error, finish));
     }
   };
-  show();
+  if (next()) show(); else finish();
+}
+
+/** Recalcula riesgo y avisos a partir de todas las respuestas del análisis. */
+export async function applyContext(incident) {
+  const result = incident.analysis;
+  const answers = Object.fromEntries(Object.values(incident.answers).filter((a) => a.source === "context").map((a) => [a.id, a.value]));
+  incident.context = await api("/api/analyze/context", { category: result.category.id, level: result.risk.level, answers });
 }
 
 function nextSteps(planId, emergency, fallback, openPlan) {
@@ -270,30 +284,35 @@ function evidence(result, context) {
 }
 
 export function resultView(root) {
-  const result = state.result;
-  if (!result) {
+  const current = currentIncident();
+  const incident = current?.analysis ? current : listIncidents().filter((i) => i.analysis).pop();
+  if (!incident) {
     root.append(backLink("#/analizar"), h("h1", {}, "Resultado"),
       emptyState("vacio", "Todavía no hay un resultado", "Por privacidad, los resultados no se guardan al cerrar o recargar.", button("Analizar algo", { href: "#/analizar", kind: "primary", iconName: "scan-search" })));
     return;
   }
-  const context = state.context;
+  const result = incident.analysis;
+  const context = incident.context;
   const risk = context?.risk || result.risk;
   const style = RISK[risk.level];
   save("lastCases", result.learning_case_ids);
   const planId = context?.plan_ids?.[0] || result.plan_id;
 
   const openPlan = () => {
-    if (!context?.emergency) {
-      const entity = result.entities[0]?.id || "";
-      save("progress", { request: { plan_id: planId, country: prefs().country, entity_id: entity }, done: [], index: 0 });
-    }
-    location.hash = context?.emergency ? "#/emergencia" : "#/ruta";
+    focusIncident(incident.id);
+    if (!context?.emergency) return incident.route ? openRoute(incident) : startRoute(incident);
+    if (incident.situations.length && incident.route) return openRoute(incident);
+    // Si ya sabemos qué pasó, no se vuelve a preguntar.
+    const known = knownSituations(incident);
+    if (known.length) return startEmergency(incident, known);
+    location.hash = "#/emergencia";
   };
+  const openReport = () => { focusIncident(incident.id); location.hash = "#/reporte"; };
 
   const qbox = h("div");
   if (!context && result.questions.length) {
-    questions(result, qbox, (data) => {
-      state.context = data;
+    questions(incident, qbox, () => {
+      if (!root.isConnected) return;
       root.replaceChildren();
       resultView(root);
       window.scrollTo(0, 0);
@@ -329,6 +348,7 @@ export function resultView(root) {
     evidence(result, context),
     h("p", { class: "small-note" }, "Tema detectado: ", result.category.label, ". ", risk.reason || result.risk.reason),
     h("div", { class: "actions stack" },
+      button("Preparar un reporte", { iconName: "file-pen", onclick: openReport }),
       button("Pedir una segunda opinión", { href: "#/confianza", iconName: "users" }),
       result.learning_case_ids[0] && button("Practicar un caso parecido", { href: `#/aprender/${result.learning_case_ids[0]}`, iconName: "graduation-cap" })),
   );

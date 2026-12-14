@@ -20,7 +20,7 @@ No solo avisa de una posible estafa. Acompaña en cuatro pasos:
 |---|---|
 | **Detectar** | Reglas explicables, análisis de remitente y enlaces, interpretación con Amazon Bedrock. |
 | **Verificar** | Consultas DNS y RDAP reales, comparación con dominios oficiales, preguntas de contexto. |
-| **Actuar** | Ruta de protección de una acción por pantalla, canales oficiales y borrador de reporte. |
+| **Actuar** | Ruta de protección de una acción por pantalla, canales oficiales y reporte del incidente en PDF. |
 | **Aprender** | Retos cortos con casos ficticios, incluidos mensajes legítimos. |
 
 ## Arquitectura
@@ -71,7 +71,8 @@ HTML5, CSS3, JavaScript (módulos, sin frameworks), Bootstrap 5, Lucide, Nunito 
 - Resultado explicado que separa lo comprobado, las sospechas, lo que tú contaste y lo que no se pudo verificar. Sin porcentajes ni "100 % seguro".
 - "Creo que ya me estafaron": 11 situaciones con ruta personalizada y progreso reanudable.
 - Módulo de compras para quien compra y quien vende.
-- Borrador de reporte (copiar o descargar) y resumen seguro para pedir una segunda opinión.
+- Reporte del incidente en PDF, generado en el dispositivo: reutiliza lo ya respondido y solo pregunta lo que falta. Se puede editar y copiar.
+- Resumen seguro para pedir una segunda opinión.
 - Directorio de canales de Perú y España ([cómo se verificaron](docs/CANALES_VERIFICADOS.md)).
 - Retos de aprendizaje.
 - Accesibilidad: tamaño de texto, alto contraste, lectura en voz alta, teclado y movimiento reducido.
@@ -106,7 +107,7 @@ Plantilla en [.env.example](.env.example). En AWS las define la plantilla SAM.
 | `POLLY_VOICE`, `POLLY_ENGINE` | Voz en español. | `Lupe`, `neural` |
 | `CATALOG_BUCKET` | Catálogo y caché de audio en S3. | vacío (copia local) |
 | `QUOTA_TABLE` | Tabla de cupos. Vacío = sin límite (solo local). | vacío |
-| `DAILY_LIMIT_BEDROCK` / `TEXTRACT` / `POLLY` | Llamadas máximas por día. | 400 / 100 / 300 |
+| `DAILY_LIMIT_BEDROCK` / `TEXTRACT` / `POLLY` | Llamadas máximas por día. | 400 / 100 / 50 |
 | `ENABLE_DNS`, `ENABLE_RDAP` | Comprobaciones de red. | `true` |
 
 Nunca pongas claves de AWS en el repositorio ni en `.env`.
@@ -115,6 +116,7 @@ Nunca pongas claves de AWS en el repositorio ni en `.env`.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
+node --test tests/js/report.test.mjs
 ```
 
 Incluyen 25 escenarios sintéticos ([data/test_cases/cases.json](data/test_cases/cases.json)) y pruebas unitarias. No usan red ni AWS. Los escenarios se usaron para ajustar las reglas: comprueban que no haya regresiones, **no miden la precisión** ante mensajes reales ([docs/METRICAS.md](docs/METRICAS.md)).

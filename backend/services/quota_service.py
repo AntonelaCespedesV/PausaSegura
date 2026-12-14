@@ -14,7 +14,7 @@ from .aws_clients import client
 
 log = logging.getLogger("pausasegura")
 
-DEFAULT_LIMITS = {"bedrock": 400, "textract": 100, "polly": 300}
+DEFAULT_LIMITS = {"bedrock": 400, "textract": 100, "polly": 50}
 
 
 def allow(service: str) -> bool:

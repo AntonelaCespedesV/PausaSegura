@@ -36,7 +36,7 @@ Parameters:
     MinValue: 0
   DailyLimitPolly:
     Type: Number
-    Default: 300
+    Default: 50
     MinValue: 0
 
 Conditions:

@@ -315,3 +315,22 @@ def test_family_member_with_new_number_asking_money_is_high_risk(api, text):
 def test_new_number_without_money_request_is_not_high_risk(api):
     _, body = api("POST", "/api/analyze/message", {"text": "Hola tía, este es mi número nuevo. Te quiero mucho.", "country": "PE"})
     assert body["data"]["risk"]["level"] == "verify"
+
+
+def test_report_returns_description_and_does_not_assume_channel(api):
+    status, payload = api("POST", "/api/report/generate", {"incident": "otro", "what": "Recibí un mensaje que no esperaba.", "country": "PE", "use_ai": True})
+    data = payload["data"]
+    assert status == 200 and data["ai_used"] is False
+    assert data["description"] == "Recibí un mensaje que no esperaba."
+    assert "Medio utilizado: No indicado" in data["draft"]
+
+
+def test_ai_report_cannot_invent_claims(monkeypatch):
+    monkeypatch.setattr(bedrock_service, "enabled", lambda: True)
+    monkeypatch.setattr(bedrock_service.quota_service, "allow", lambda _name: True)
+    facts = "Relato: Recibí un mensaje que pedía un pago."
+    for invented in ("Recibí el mensaje y ya presenté una denuncia.", "Recibí el mensaje y perdí mi dinero."):
+        monkeypatch.setattr(bedrock_service, "_converse", lambda *_args, text=invented: text)
+        assert bedrock_service.draft_report(facts) is None
+    monkeypatch.setattr(bedrock_service, "_converse", lambda *_args: "Recibí un mensaje en el que se me pedía un pago.")
+    assert bedrock_service.draft_report(facts)
